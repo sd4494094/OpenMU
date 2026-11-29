@@ -5362,6 +5362,240 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
                 return ResourceManager.GetString("TalismanOfChaosAssembly", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Lv. 2 Completion Certificate.
+        /// </summary>
+        public static string MuExLevelTwoCommissionCompletionScroll {
+            get {
+                return ResourceManager.GetString("MuExLevelTwoCommissionCompletionScroll", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Lv. 2 Letter of Request.
+        /// </summary>
+        public static string MuExLevelTwoCommissionLetter {
+            get {
+                return ResourceManager.GetString("MuExLevelTwoCommissionLetter", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Blue Scroll of Forgetfulness.
+        /// </summary>
+        public static string MuExBlueForgetfulnessScroll {
+            get {
+                return ResourceManager.GetString("MuExBlueForgetfulnessScroll", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Blue Ink.
+        /// </summary>
+        public static string MuExBlueInk {
+            get {
+                return ResourceManager.GetString("MuExBlueInk", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Gray Scroll of Forgetfulness.
+        /// </summary>
+        public static string MuExGrayForgetfulnessScroll {
+            get {
+                return ResourceManager.GetString("MuExGrayForgetfulnessScroll", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Green Scroll of Forgetfulness.
+        /// </summary>
+        public static string MuExGreenForgetfulnessScroll {
+            get {
+                return ResourceManager.GetString("MuExGreenForgetfulnessScroll", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Green Ink.
+        /// </summary>
+        public static string MuExGreenInk {
+            get {
+                return ResourceManager.GetString("MuExGreenInk", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Red Scroll of Forgetfulness.
+        /// </summary>
+        public static string MuExRedForgetfulnessScroll {
+            get {
+                return ResourceManager.GetString("MuExRedForgetfulnessScroll", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Red Ink.
+        /// </summary>
+        public static string MuExRedInk {
+            get {
+                return ResourceManager.GetString("MuExRedInk", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Sealed Blue Scroll of Forgetfulness.
+        /// </summary>
+        public static string MuExSealedBlueForgetfulnessScroll {
+            get {
+                return ResourceManager.GetString("MuExSealedBlueForgetfulnessScroll", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Sealed Gray Scroll of Forgetfulness.
+        /// </summary>
+        public static string MuExSealedGrayForgetfulnessScroll {
+            get {
+                return ResourceManager.GetString("MuExSealedGrayForgetfulnessScroll", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Sealed Green Scroll of Forgetfulness.
+        /// </summary>
+        public static string MuExSealedGreenForgetfulnessScroll {
+            get {
+                return ResourceManager.GetString("MuExSealedGreenForgetfulnessScroll", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Sealed Red Scroll of Forgetfulness.
+        /// </summary>
+        public static string MuExSealedRedForgetfulnessScroll {
+            get {
+                return ResourceManager.GetString("MuExSealedRedForgetfulnessScroll", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Spirit Parchment.
+        /// </summary>
+        public static string MuExSpiritParchment {
+            get {
+                return ResourceManager.GetString("MuExSpiritParchment", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Talisman of Cape of Emperor.
+        /// </summary>
+        public static string MuExTalismanOfCapeOfEmperor {
+            get {
+                return ResourceManager.GetString("MuExTalismanOfCapeOfEmperor", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Talisman of Wing of Curse.
+        /// </summary>
+        public static string MuExTalismanOfWingOfCurse {
+            get {
+                return ResourceManager.GetString("MuExTalismanOfWingOfCurse", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Talisman of Wing of Despair.
+        /// </summary>
+        public static string MuExTalismanOfWingOfDespair {
+            get {
+                return ResourceManager.GetString("MuExTalismanOfWingOfDespair", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Talisman of Wings of Darkness.
+        /// </summary>
+        public static string MuExTalismanOfWingsOfDarkness {
+            get {
+                return ResourceManager.GetString("MuExTalismanOfWingsOfDarkness", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Talisman of Wings of Dragon.
+        /// </summary>
+        public static string MuExTalismanOfWingsOfDragon {
+            get {
+                return ResourceManager.GetString("MuExTalismanOfWingsOfDragon", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Talisman of Wings of Elf.
+        /// </summary>
+        public static string MuExTalismanOfWingsOfElf {
+            get {
+                return ResourceManager.GetString("MuExTalismanOfWingsOfElf", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Talisman of Wings of Heaven.
+        /// </summary>
+        public static string MuExTalismanOfWingsOfHeaven {
+            get {
+                return ResourceManager.GetString("MuExTalismanOfWingsOfHeaven", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Talisman of Wings of Satan.
+        /// </summary>
+        public static string MuExTalismanOfWingsOfSatan {
+            get {
+                return ResourceManager.GetString("MuExTalismanOfWingsOfSatan", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Talisman of Wings of Soul.
+        /// </summary>
+        public static string MuExTalismanOfWingsOfSoul {
+            get {
+                return ResourceManager.GetString("MuExTalismanOfWingsOfSoul", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Talisman of Wings of Spirits.
+        /// </summary>
+        public static string MuExTalismanOfWingsOfSpirits {
+            get {
+                return ResourceManager.GetString("MuExTalismanOfWingsOfSpirits", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Pendant of Lightning (Dark).
+        /// </summary>
+        public static string MuExDarkLightningPendant {
+            get {
+                return ResourceManager.GetString("MuExDarkLightningPendant", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Darkangel Staff.
+        /// </summary>
+        public static string MuExDarkangelStaff {
+            get {
+                return ResourceManager.GetString("MuExDarkangelStaff", resourceCulture);
+            }
+        }
         /// <summary>
         ///   Looks up a localized string similar to Elemental Talisman of Chaos Assembly.
         /// </summary>
@@ -5390,103 +5624,115 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Talisman of Wings of Satan.
+        ///   Looks up a localized string similar to Holy Spirit Staff.
         /// </summary>
-        public static string MuExTalismanOfWingsOfSatan {
+        public static string MuExHolySpiritStaff {
             get {
-                return ResourceManager.GetString("MuExTalismanOfWingsOfSatan", resourceCulture);
+                return ResourceManager.GetString("MuExHolySpiritStaff", resourceCulture);
             }
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Talisman of Wings of Heaven.
+        ///   Looks up a localized string similar to Succubus Helm.
         /// </summary>
-        public static string MuExTalismanOfWingsOfHeaven {
+        public static string MuExSuccubusHelm {
             get {
-                return ResourceManager.GetString("MuExTalismanOfWingsOfHeaven", resourceCulture);
+                return ResourceManager.GetString("MuExSuccubusHelm", resourceCulture);
             }
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Talisman of Wings of Elf.
+        ///   Looks up a localized string similar to Succubus Armor.
         /// </summary>
-        public static string MuExTalismanOfWingsOfElf {
+        public static string MuExSuccubusArmor {
             get {
-                return ResourceManager.GetString("MuExTalismanOfWingsOfElf", resourceCulture);
+                return ResourceManager.GetString("MuExSuccubusArmor", resourceCulture);
             }
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Talisman of Wing of Curse.
+        ///   Looks up a localized string similar to Succubus Pants.
         /// </summary>
-        public static string MuExTalismanOfWingOfCurse {
+        public static string MuExSuccubusPants {
             get {
-                return ResourceManager.GetString("MuExTalismanOfWingOfCurse", resourceCulture);
+                return ResourceManager.GetString("MuExSuccubusPants", resourceCulture);
             }
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Talisman of Cape of Emperor.
+        ///   Looks up a localized string similar to Succubus Gloves.
         /// </summary>
-        public static string MuExTalismanOfCapeOfEmperor {
+        public static string MuExSuccubusGloves {
             get {
-                return ResourceManager.GetString("MuExTalismanOfCapeOfEmperor", resourceCulture);
+                return ResourceManager.GetString("MuExSuccubusGloves", resourceCulture);
             }
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Talisman of Wings of Dragon.
+        ///   Looks up a localized string similar to Succubus Boots.
         /// </summary>
-        public static string MuExTalismanOfWingsOfDragon {
+        public static string MuExSuccubusBoots {
             get {
-                return ResourceManager.GetString("MuExTalismanOfWingsOfDragon", resourceCulture);
+                return ResourceManager.GetString("MuExSuccubusBoots", resourceCulture);
             }
         }
+
 
         /// <summary>
-        ///   Looks up a localized string similar to Talisman of Wings of Soul.
+        ///   Looks up a localized string similar to Goat Figurine.
         /// </summary>
-        public static string MuExTalismanOfWingsOfSoul {
+        public static string MuExGoatFigurine {
             get {
-                return ResourceManager.GetString("MuExTalismanOfWingsOfSoul", resourceCulture);
+                return ResourceManager.GetString("MuExGoatFigurine", resourceCulture);
             }
         }
-
         /// <summary>
-        ///   Looks up a localized string similar to Talisman of Wings of Spirits.
+        ///   Looks up a localized string similar to Golden Maple Charm.
         /// </summary>
-        public static string MuExTalismanOfWingsOfSpirits {
+        public static string MuExGoldenMapleCharm {
             get {
-                return ResourceManager.GetString("MuExTalismanOfWingsOfSpirits", resourceCulture);
+                return ResourceManager.GetString("MuExGoldenMapleCharm", resourceCulture);
             }
         }
-
         /// <summary>
-        ///   Looks up a localized string similar to Talisman of Wing of Despair.
+        ///   Looks up a localized string similar to Golden Oak Charm.
         /// </summary>
-        public static string MuExTalismanOfWingOfDespair {
+        public static string MuExGoldenOakCharm {
             get {
-                return ResourceManager.GetString("MuExTalismanOfWingOfDespair", resourceCulture);
+                return ResourceManager.GetString("MuExGoldenOakCharm", resourceCulture);
             }
         }
-
         /// <summary>
-        ///   Looks up a localized string similar to Talisman of Wings of Darkness.
+        ///   Looks up a localized string similar to Hawk Figurine.
         /// </summary>
-        public static string MuExTalismanOfWingsOfDarkness {
+        public static string MuExHawkFigurine {
             get {
-                return ResourceManager.GetString("MuExTalismanOfWingsOfDarkness", resourceCulture);
+                return ResourceManager.GetString("MuExHawkFigurine", resourceCulture);
             }
         }
-
         /// <summary>
-        ///   Looks up a localized string similar to Pendant of Lightning (Dark).
+        ///   Looks up a localized string similar to Maple Charm.
         /// </summary>
-        public static string MuExDarkLightningPendant {
+        public static string MuExMapleCharm {
             get {
-                return ResourceManager.GetString("MuExDarkLightningPendant", resourceCulture);
+                return ResourceManager.GetString("MuExMapleCharm", resourceCulture);
             }
         }
-
+        /// <summary>
+        ///   Looks up a localized string similar to Oak Charm.
+        /// </summary>
+        public static string MuExOakCharm {
+            get {
+                return ResourceManager.GetString("MuExOakCharm", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Worn Horseshoe.
+        /// </summary>
+        public static string MuExWornHorseshoe {
+            get {
+                return ResourceManager.GetString("MuExWornHorseshoe", resourceCulture);
+            }
+        }
     }
 }

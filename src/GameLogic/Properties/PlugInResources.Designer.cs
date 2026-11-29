@@ -5143,6 +5143,25 @@ namespace MUnique.OpenMU.GameLogic.Properties {
                 return ResourceManager.GetString("CreatorGoddessNpc_Description", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Restricts configured weapon definitions to the listed classes when equipped in the offhand..
+        /// </summary>
+        public static string WeaponOffhandRestrictionPlugIn_Description {
+            get {
+                return ResourceManager.GetString("WeaponOffhandRestrictionPlugIn_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Weapon offhand restrictions.
+        /// </summary>
+        public static string WeaponOffhandRestrictionPlugIn_Name {
+            get {
+                return ResourceManager.GetString("WeaponOffhandRestrictionPlugIn_Name", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Mounted seed sphere values by tier (1–5).
         /// </summary>
@@ -5169,5 +5188,11 @@ namespace MUnique.OpenMU.GameLogic.Properties {
                 return ResourceManager.GetString("SocketWeaponCraftingFeaturePlugIn_Name", resourceCulture);
             }
         }
+        /// <summary>Gets the localized InventoryItemEquipFeature_Name resource.</summary>
+        public static string InventoryItemEquipFeature_Name => ResourceManager.GetString("InventoryItemEquipFeature_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized InventoryItemEquipFeature_Description resource.</summary>
+        public static string InventoryItemEquipFeature_Description => ResourceManager.GetString("InventoryItemEquipFeature_Description", resourceCulture)!;
+
     }
 }

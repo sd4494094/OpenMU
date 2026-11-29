@@ -25,13 +25,16 @@ public static class AdminOperationsExtensions
         services.AddScoped<PluginWriteOperations>();
         services.AddScoped<ContentActivationOperations>();
         services.AddScoped<ConfigurationTaskOperations>();
+        services.AddScoped<ItemDropSourceOperations>();
         services.AddScoped<CharacterWriteOperations>();
         services.AddScoped<AccountReadOperations>();
         services.AddScoped<ServerReadOperations>();
         services.AddScoped<GuildReadOperations>();
         services.AddScoped<ConfigurationReadOperations>();
         services.AddScoped<PluginReadOperations>();
+        services.AddScoped<BotPopulationOperations>();
         services.AddScoped<MiniGameReadOperations>();
+        services.AddScoped<EventEntryOperations>();
         services.AddScoped<ItemExchangeOperations>();
         services.TryAddScoped<IAdminOperationContext, UnconfiguredAdminOperationContext>();
         services.TryAddSingleton<IAdminAuditRepository, UnconfiguredAdminAuditRepository>();

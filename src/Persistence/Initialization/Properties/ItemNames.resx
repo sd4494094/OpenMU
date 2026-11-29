@@ -2316,6 +2316,12 @@
   <data name="TalismanOfChaosAssembly" xml:space="preserve">
     <value>Talisman of Chaos Assembly</value>
   </data>
+  <data name="SpiritMapFragment" xml:space="preserve">
+    <value>Spirit Map Fragment</value>
+  </data>
+  <data name="SpiritMap" xml:space="preserve">
+    <value>Spirit Map</value>
+  </data>
   <data name="MuExSkeletonKingBone" xml:space="preserve">
     <value>Skeleton King's Bone</value>
   </data>
@@ -2391,14 +2397,47 @@
   <data name="MuExHolySpiritStaffNote" xml:space="preserve">
     <value>Holy Spirit Staff Crafting Note</value>
   </data>
-  <data name="MuExElementalTalismanOfLuck" xml:space="preserve">
-    <value>Elemental Talisman of Luck</value>
+  <data name="MuExLevelTwoCommissionLetter" xml:space="preserve">
+    <value>Lv. 2 Letter of Request</value>
   </data>
-  <data name="MuExElementalTalismanOfChaosAssembly" xml:space="preserve">
-    <value>Elemental Talisman of Chaos Assembly</value>
+  <data name="MuExLevelTwoCommissionCompletionScroll" xml:space="preserve">
+    <value>Lv. 2 Completion Certificate</value>
   </data>
-  <data name="MuExBattlefieldSpoils" xml:space="preserve">
-    <value>Battlefield Spoils</value>
+  <data name="MuExGreenInk" xml:space="preserve">
+    <value>Green Ink</value>
+  </data>
+  <data name="MuExBlueInk" xml:space="preserve">
+    <value>Blue Ink</value>
+  </data>
+  <data name="MuExRedInk" xml:space="preserve">
+    <value>Red Ink</value>
+  </data>
+  <data name="MuExSpiritParchment" xml:space="preserve">
+    <value>Spirit Parchment</value>
+  </data>
+  <data name="MuExGreenForgetfulnessScroll" xml:space="preserve">
+    <value>Green Scroll of Forgetfulness</value>
+  </data>
+  <data name="MuExBlueForgetfulnessScroll" xml:space="preserve">
+    <value>Blue Scroll of Forgetfulness</value>
+  </data>
+  <data name="MuExRedForgetfulnessScroll" xml:space="preserve">
+    <value>Red Scroll of Forgetfulness</value>
+  </data>
+  <data name="MuExGrayForgetfulnessScroll" xml:space="preserve">
+    <value>Gray Scroll of Forgetfulness</value>
+  </data>
+  <data name="MuExSealedGreenForgetfulnessScroll" xml:space="preserve">
+    <value>Sealed Green Scroll of Forgetfulness</value>
+  </data>
+  <data name="MuExSealedBlueForgetfulnessScroll" xml:space="preserve">
+    <value>Sealed Blue Scroll of Forgetfulness</value>
+  </data>
+  <data name="MuExSealedRedForgetfulnessScroll" xml:space="preserve">
+    <value>Sealed Red Scroll of Forgetfulness</value>
+  </data>
+  <data name="MuExSealedGrayForgetfulnessScroll" xml:space="preserve">
+    <value>Sealed Gray Scroll of Forgetfulness</value>
   </data>
   <data name="MuExTalismanOfWingsOfSatan" xml:space="preserve">
     <value>Talisman of Wings of Satan</value>
@@ -2432,5 +2471,56 @@
   </data>
   <data name="MuExDarkLightningPendant" xml:space="preserve">
     <value>Pendant of Lightning (Dark)</value>
+  </data>
+  <data name="MuExDarkangelStaff" xml:space="preserve">
+    <value>Darkangel Staff</value>
+  </data>
+  <data name="MuExElementalTalismanOfLuck" xml:space="preserve">
+    <value>Elemental Talisman of Luck</value>
+  </data>
+  <data name="MuExElementalTalismanOfChaosAssembly" xml:space="preserve">
+    <value>Elemental Talisman of Chaos Assembly</value>
+  </data>
+  <data name="MuExBattlefieldSpoils" xml:space="preserve">
+    <value>Battlefield Spoils</value>
+  </data>
+  <data name="MuExHolySpiritStaff" xml:space="preserve">
+    <value>Holy Spirit Staff</value>
+  </data>
+  <data name="MuExSuccubusHelm" xml:space="preserve">
+    <value>Succubus Helm</value>
+  </data>
+  <data name="MuExSuccubusArmor" xml:space="preserve">
+    <value>Succubus Armor</value>
+  </data>
+  <data name="MuExSuccubusPants" xml:space="preserve">
+    <value>Succubus Pants</value>
+  </data>
+  <data name="MuExSuccubusGloves" xml:space="preserve">
+    <value>Succubus Gloves</value>
+  </data>
+  <data name="MuExSuccubusBoots" xml:space="preserve">
+    <value>Succubus Boots</value>
+  </data>
+  <data name="MuExHawkFigurine" xml:space="preserve">
+    <value>Hawk Figurine</value>
+  </data>
+  <data name="MuExGoatFigurine" xml:space="preserve">
+    <value>Goat Figurine</value>
+  </data>
+  <data name="MuExOakCharm" xml:space="preserve">
+    <value>Oak Charm</value>
+  </data>
+  <data name="MuExMapleCharm" xml:space="preserve">
+    <value>Maple Charm</value>
+  </data>
+  <data name="MuExGoldenOakCharm" xml:space="preserve">
+    <value>Golden Oak Charm</value>
+  </data>
+  <data name="MuExGoldenMapleCharm" xml:space="preserve">
+    <value>Golden Maple Charm</value>
+  </data>
+  <data name="MuExWornHorseshoe" xml:space="preserve">
+    <value>Worn Horseshoe</value>
   </data>
 </root>

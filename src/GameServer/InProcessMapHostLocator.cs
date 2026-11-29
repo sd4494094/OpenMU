@@ -16,7 +16,7 @@ using MUnique.OpenMU.Interfaces;
 /// enter it - without reconnecting its game client to the hosting game server. The player stays
 /// connected to its own game server, which still handles its packets, persistence, guild and friends.
 /// </remarks>
-public sealed class InProcessMapHostLocator : IMapHostLocator
+public sealed class InProcessMapHostLocator : IMapHostLocator, IMapOwnershipLocator
 {
     private readonly IDictionary<int, IGameServer> _gameServers;
 
@@ -28,6 +28,27 @@ public sealed class InProcessMapHostLocator : IMapHostLocator
     {
         this._gameServers = gameServers;
     }
+
+    /// <inheritdoc />
+    public (IGameServerContext Context, bool IsStarted)? GetConfiguredHost(IGameServerContext requester, ushort mapNumber)
+    {
+        var host = this._gameServers.Values.OfType<IGameServerContextProvider>()
+            .Where(provider => SharesPersistence(requester, provider.Context)
+                && provider.Context.ServerConfiguration.Maps.Any(map => map.Number == mapNumber && map.IsActive))
+            .MinBy(provider => provider.Context.Id);
+        return host is null ? null : (host.Context, this._gameServers.TryGetValue(host.Context.Id, out var server)
+            && server.ServerState == ServerState.Started);
+    }
+
+    /// <inheritdoc />
+    public ValueTask<byte?> GetOwnerServerIdAsync(IGameServerContext requester, ushort mapNumber)
+        => ValueTask.FromResult(this.GetConfiguredHost(requester, mapNumber)?.Context.Id);
+
+    /// <inheritdoc />
+    public IEnumerable<IGameServerContext> GetLocalContexts(IGameServerContext requester) => this._gameServers.Values
+        .OfType<IGameServerContextProvider>()
+        .Select(provider => provider.Context)
+        .Where(context => SharesPersistence(requester, context));
 
     /// <inheritdoc />
     public async ValueTask<MapHost?> LocateAsync(IGameServerContext requester, ushort mapNumber)
@@ -52,4 +73,7 @@ public sealed class InProcessMapHostLocator : IMapHostLocator
 
         return null;
     }
+
+    private static bool SharesPersistence(IGameServerContext requester, IGameServerContext candidate)
+        => ReferenceEquals(requester.PersistenceContextProvider, candidate.PersistenceContextProvider);
 }

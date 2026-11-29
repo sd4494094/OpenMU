@@ -1316,16 +1316,16 @@
     <value>最冷清时段保持在线的机器人占比；设为 100 时不产生轮换效果。</value>
   </data>
   <data name="BotConfiguration_NumberOfAccounts_Name" xml:space="preserve">
-    <value>账号数量</value>
+    <value>目标账号总数</value>
   </data>
   <data name="BotConfiguration_NumberOfAccounts_Description" xml:space="preserve">
-    <value>需要维持的机器人账号数量。</value>
+    <value>机器人目标总账号数，不是本次新增数。乘以每账号角色数得到目标角色名额；数量在下次统一启动机器人时应用，不会因提交立即创建。降低目标不删除多余账号。</value>
   </data>
   <data name="BotConfiguration_MaxCharactersPerAccount_Name" xml:space="preserve">
     <value>每个账号的角色数</value>
   </data>
   <data name="BotConfiguration_MaxCharactersPerAccount_Description" xml:space="preserve">
-    <value>每个机器人账号拥有的角色数，最多 5 个。</value>
+    <value>每个新机器人账号创建的角色数，最多5个。已有账号不会因修改此值自动补建角色。</value>
   </data>
   <data name="BotConfiguration_BotCapacityPercent_Name" xml:space="preserve">
     <value>机器人名额占比（%）</value>
@@ -1782,7 +1782,25 @@
   <data name="CreatorGoddessNpc_Description" xml:space="preserve"><value>提供创世神的问候，不占用玩家对话状态。</value></data>
   <data name="AriaChat_Name" xml:space="preserve"><value>艾莉雅私人AI对话</value></data>
   <data name="AriaChat_Description" xml:space="preserve"><value>使用四个命令别名与艾莉雅私聊，按角色隔离记忆；需要配置服务端模型连接。</value></data>
-  <data name="SocketWeaponCraftingFeaturePlugIn_Name" xml:space="preserve"><value>镶嵌武器合成</value></data>
-  <data name="SocketWeaponCraftingFeaturePlugIn_Description" xml:space="preserve"><value>为 400 级镶嵌武器合成提供已镶嵌种子球的估值。</value></data>
-  <data name="SocketWeaponCraftingConfiguration_MountedSeedSphereValues_Name" xml:space="preserve"><value>已镶嵌种子球的分阶估值（1–5 阶）</value></data>
+  <data name="WeaponOffhandRestrictionPlugIn_Name" xml:space="preserve">
+    <value>武器副手装备限制</value>
+  </data>
+  <data name="WeaponOffhandRestrictionPlugIn_Description" xml:space="preserve">
+    <value>限制指定武器的副手装备职业。</value>
+  </data>
+  <data name="SocketWeaponCraftingFeaturePlugIn_Name" xml:space="preserve">
+    <value>镶嵌武器合成</value>
+  </data>
+  <data name="SocketWeaponCraftingFeaturePlugIn_Description" xml:space="preserve">
+    <value>为 400 级镶嵌武器合成提供已镶嵌种子球的估值。</value>
+  </data>
+  <data name="SocketWeaponCraftingConfiguration_MountedSeedSphereValues_Name" xml:space="preserve">
+    <value>已镶嵌种子球的分阶估值（1–5 阶）</value>
+  </data>
+  <data name="InventoryItemEquipFeature_Name" xml:space="preserve">
+    <value>MuMain 背包物品状态</value>
+  </data>
+  <data name="InventoryItemEquipFeature_Description" xml:space="preserve">
+    <value>按物品类别和编号设置可保存背包状态标记的物品。</value>
+  </data>
 </root>

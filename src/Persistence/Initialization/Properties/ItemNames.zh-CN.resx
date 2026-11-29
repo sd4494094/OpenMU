@@ -2316,6 +2316,12 @@
   <data name="TalismanOfChaosAssembly" xml:space="preserve">
     <value>混沌合成符咒</value>
   </data>
+  <data name="SpiritMapFragment" xml:space="preserve">
+    <value>精灵地图碎片</value>
+  </data>
+  <data name="SpiritMap" xml:space="preserve">
+    <value>精灵地图</value>
+  </data>
   <data name="MuExSkeletonKingBone" xml:space="preserve">
     <value>骷髅王骨头</value>
   </data>
@@ -2391,14 +2397,47 @@
   <data name="MuExHolySpiritStaffNote" xml:space="preserve">
     <value>圣灵之杖合成纸条</value>
   </data>
-  <data name="MuExElementalTalismanOfLuck" xml:space="preserve">
-    <value>属性 幸运符咒</value>
+  <data name="MuExLevelTwoCommissionLetter" xml:space="preserve">
+    <value>2级委托书</value>
   </data>
-  <data name="MuExElementalTalismanOfChaosAssembly" xml:space="preserve">
-    <value>属性 混沌合成符咒</value>
+  <data name="MuExLevelTwoCommissionCompletionScroll" xml:space="preserve">
+    <value>2级委托完成卷轴</value>
   </data>
-  <data name="MuExBattlefieldSpoils" xml:space="preserve">
-    <value>战场战利品</value>
+  <data name="MuExGreenInk" xml:space="preserve">
+    <value>绿色墨水</value>
+  </data>
+  <data name="MuExBlueInk" xml:space="preserve">
+    <value>蓝色墨水</value>
+  </data>
+  <data name="MuExRedInk" xml:space="preserve">
+    <value>红色墨水</value>
+  </data>
+  <data name="MuExSpiritParchment" xml:space="preserve">
+    <value>精神的羊皮纸</value>
+  </data>
+  <data name="MuExGreenForgetfulnessScroll" xml:space="preserve">
+    <value>绿色忘却卷轴</value>
+  </data>
+  <data name="MuExBlueForgetfulnessScroll" xml:space="preserve">
+    <value>蓝色忘却卷轴</value>
+  </data>
+  <data name="MuExRedForgetfulnessScroll" xml:space="preserve">
+    <value>红色忘却卷轴</value>
+  </data>
+  <data name="MuExGrayForgetfulnessScroll" xml:space="preserve">
+    <value>灰色忘却卷轴</value>
+  </data>
+  <data name="MuExSealedGreenForgetfulnessScroll" xml:space="preserve">
+    <value>封印的绿色忘却卷轴</value>
+  </data>
+  <data name="MuExSealedBlueForgetfulnessScroll" xml:space="preserve">
+    <value>封印的蓝色忘却卷轴</value>
+  </data>
+  <data name="MuExSealedRedForgetfulnessScroll" xml:space="preserve">
+    <value>封印的红色忘却卷轴</value>
+  </data>
+  <data name="MuExSealedGrayForgetfulnessScroll" xml:space="preserve">
+    <value>封印的灰色忘却卷轴</value>
   </data>
   <data name="MuExTalismanOfWingsOfSatan" xml:space="preserve">
     <value>恶魔之翼合成符咒</value>
@@ -2432,5 +2471,56 @@
   </data>
   <data name="MuExDarkLightningPendant" xml:space="preserve">
     <value>雷之项链(黑暗)</value>
+  </data>
+  <data name="MuExDarkangelStaff" xml:space="preserve">
+    <value>黑暗天使魔杖</value>
+  </data>
+  <data name="MuExElementalTalismanOfLuck" xml:space="preserve">
+    <value>属性 幸运符咒</value>
+  </data>
+  <data name="MuExElementalTalismanOfChaosAssembly" xml:space="preserve">
+    <value>属性 混沌合成符咒</value>
+  </data>
+  <data name="MuExBattlefieldSpoils" xml:space="preserve">
+    <value>战场战利品</value>
+  </data>
+  <data name="MuExHolySpiritStaff" xml:space="preserve">
+    <value>圣灵之杖</value>
+  </data>
+  <data name="MuExSuccubusHelm" xml:space="preserve">
+    <value>女妖之盔</value>
+  </data>
+  <data name="MuExSuccubusArmor" xml:space="preserve">
+    <value>女妖之铠</value>
+  </data>
+  <data name="MuExSuccubusPants" xml:space="preserve">
+    <value>女妖之护腿</value>
+  </data>
+  <data name="MuExSuccubusGloves" xml:space="preserve">
+    <value>女妖之护手</value>
+  </data>
+  <data name="MuExSuccubusBoots" xml:space="preserve">
+    <value>女妖之靴</value>
+  </data>
+  <data name="MuExHawkFigurine" xml:space="preserve">
+    <value>神鹰雕像</value>
+  </data>
+  <data name="MuExGoatFigurine" xml:space="preserve">
+    <value>山羊雕像</value>
+  </data>
+  <data name="MuExOakCharm" xml:space="preserve">
+    <value>兽人符文</value>
+  </data>
+  <data name="MuExMapleCharm" xml:space="preserve">
+    <value>枫叶符文</value>
+  </data>
+  <data name="MuExGoldenOakCharm" xml:space="preserve">
+    <value>黄金兽人符文</value>
+  </data>
+  <data name="MuExGoldenMapleCharm" xml:space="preserve">
+    <value>黄金枫叶符文</value>
+  </data>
+  <data name="MuExWornHorseshoe" xml:space="preserve">
+    <value>破旧铁蹄</value>
   </data>
 </root>

@@ -45,11 +45,11 @@ public sealed class AriaModelClient : IAriaModelClient
 
     /// <inheritdoc />
     public ValueTask<string> CompleteAsync(string instructions, IReadOnlyList<AriaMessage> messages, CancellationToken cancellationToken)
-        => this.CompleteCoreAsync(instructions, messages, this._options.Mcp.Enabled, cancellationToken);
+        => this.CompleteCoreAsync(instructions, messages, this._options.Mcp.Enabled, true, cancellationToken);
 
     /// <inheritdoc />
     public ValueTask<string> CompleteSummaryAsync(string instructions, IReadOnlyList<AriaMessage> messages, CancellationToken cancellationToken)
-        => this.CompleteCoreAsync(instructions, messages, false, cancellationToken);
+        => this.CompleteCoreAsync(instructions, messages, false, false, cancellationToken);
 
     private static async ValueTask<JsonElement> ReadOutputAsync(Stream stream, CancellationToken cancellationToken)
     {
@@ -107,14 +107,37 @@ public sealed class AriaModelClient : IAriaModelClient
             return null;
         }
 
-        var response = root.GetProperty("response");
-        if (response.GetProperty("status").GetString() != "completed")
+        return ReadResponseOutput(root.GetProperty("response"));
+    }
+
+    private static async ValueTask<JsonElement> ReadResponseAsync(Stream stream, CancellationToken cancellationToken)
+    {
+        using var reader = new StreamReader(stream, Encoding.UTF8, leaveOpen: true);
+        var buffer = new char[4096];
+        var text = new StringBuilder();
+        while (await reader.ReadAsync(buffer.AsMemory(), cancellationToken).ConfigureAwait(false) is var count && count > 0)
+        {
+            if (text.Length + count > 524288)
+            {
+                throw new InvalidDataException("Aria response exceeded its budget.");
+            }
+
+            text.Append(buffer, 0, count);
+        }
+
+        using var document = JsonDocument.Parse(text.ToString());
+        return ReadResponseOutput(document.RootElement);
+    }
+
+    private static JsonElement ReadResponseOutput(JsonElement response)
+    {
+        if (!response.TryGetProperty("status", out var status) || status.GetString() != "completed"
+            || (response.TryGetProperty("error", out var error) && error.ValueKind != JsonValueKind.Null))
         {
             throw new InvalidDataException("Aria terminal status was not completed.");
         }
 
-        var output = response.GetProperty("output");
-        if (output.ValueKind != JsonValueKind.Array)
+        if (!response.TryGetProperty("output", out var output) || output.ValueKind != JsonValueKind.Array)
         {
             throw new InvalidDataException("Aria output must be an array.");
         }
@@ -153,7 +176,7 @@ public sealed class AriaModelClient : IAriaModelClient
             _ => false,
         };
 
-    private async ValueTask<string> CompleteCoreAsync(string instructions, IReadOnlyList<AriaMessage> messages, bool allowTools, CancellationToken cancellationToken)
+    private async ValueTask<string> CompleteCoreAsync(string instructions, IReadOnlyList<AriaMessage> messages, bool allowTools, bool checkAdmission, CancellationToken cancellationToken)
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         deadline.CancelAfter(TimeSpan.FromSeconds(Math.Clamp(this._options.TimeoutSeconds, 5, 60)));
@@ -163,6 +186,32 @@ public sealed class AriaModelClient : IAriaModelClient
         var usedCalls = 0;
         var remainingBytes = AriaGameplayTools.ResultBudget;
         var callIds = new HashSet<string>(StringComparer.Ordinal);
+        if (checkAdmission && AriaEventEntryQuery.CreateArguments(messages) is { } admissionArguments)
+        {
+            // The model cannot choose to answer from memory before the current rules are read.
+            if (!allowTools)
+            {
+                throw new InvalidDataException("Current event admission queries are unavailable.");
+            }
+
+            const string admissionCallId = "aria_event_admission";
+            var call = JsonSerializer.SerializeToElement(new { type = "function_call", name = "events_entry_requirements", call_id = admissionCallId, arguments = admissionArguments.GetRawText() });
+            var result = await this.QueryAsync(call, 8192, token).ConfigureAwait(false);
+            using var document = JsonDocument.Parse(result);
+            if (!document.RootElement.TryGetProperty("status", out var status)
+                || status.GetString() is not ("configured" or "no_configured_event")
+                || document.RootElement.TryGetProperty("ariaTruncated", out _))
+            {
+                throw new InvalidDataException("Current event admission rules could not be verified.");
+            }
+
+            input.Add(call);
+            input.Add(JsonSerializer.SerializeToElement(new { type = "function_call_output", call_id = admissionCallId, output = result }));
+            callIds.Add(admissionCallId);
+            usedCalls++;
+            remainingBytes -= Encoding.UTF8.GetByteCount(result);
+        }
+
         for (var round = 0; ; round++)
         {
             var canQuery = allowTools && round < AriaGameplayTools.MaxRounds && usedCalls < AriaGameplayTools.MaxCalls;
@@ -251,7 +300,7 @@ public sealed class AriaModelClient : IAriaModelClient
                     ["model"] = this._options.Model,
                     ["instructions"] = instructions,
                     ["reasoning"] = new { effort = this._options.ReasoningEffort },
-                    ["stream"] = true,
+                    ["stream"] = false,
                     ["store"] = false,
                     ["include"] = new[] { "reasoning.encrypted_content" },
                     ["max_output_tokens"] = this._options.MaxOutputTokens,
@@ -281,13 +330,13 @@ public sealed class AriaModelClient : IAriaModelClient
                     throw new HttpRequestException("Aria upstream returned an unsuccessful HTTP status.", null, response.StatusCode);
                 }
 
-                if (response.Content.Headers.ContentType?.MediaType != "text/event-stream")
-                {
-                    throw new InvalidDataException("Aria upstream did not return an event stream.");
-                }
-
                 await using var stream = await response.Content.ReadAsStreamAsync(token).ConfigureAwait(false);
-                var output = await ReadOutputAsync(stream, token).ConfigureAwait(false);
+                var output = response.Content.Headers.ContentType?.MediaType switch
+                {
+                    "application/json" => await ReadResponseAsync(stream, token).ConfigureAwait(false),
+                    "text/event-stream" => await ReadOutputAsync(stream, token).ConfigureAwait(false),
+                    _ => throw new InvalidDataException("Aria upstream returned an unsupported response format."),
+                };
                 this._logger.LogInformation("Aria model request {RequestId} attempt {Attempt} completed in {ElapsedMs} ms.", requestId, attempt, stopwatch.ElapsedMilliseconds);
                 return output;
             }

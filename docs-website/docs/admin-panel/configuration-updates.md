@@ -74,6 +74,15 @@ A new database already contains the changes of OpenMU's own updates, because the
 initialization creates the current configuration. It therefore marks them as
 applied, and this page starts empty.
 
+Version 3 of *Add passive power-ups of master skills* corrects the default
+Season Six skills which restore shield, health or mana after a monster kill.
+They restore the maximum resource divided by the displayed value. The update
+keeps the displayed values and preserves customized formulas.
+
+Version 4 corrects the displayed percentages for eight Season Six master
+skills. It keeps the existing combat formulas and any customized display
+formulas.
+
 Plugins can bring configuration updates too, for example one which adds the
 plugin's own item. Their changes are not part of OpenMU's initialization, so such
 an update declares `RunsOnNewDatabase`, and a new database applies it right away,
@@ -85,6 +94,19 @@ here as pending, as on an existing database, so you decide whether to apply it.
 The same goes for the updates which would be applied and depend on it. Their
 dependencies are checked when you apply them, so an optional plugin update with a
 missing dependency doesn't stop the creation of a new database.
+
+The optional *Add MuEx inventory effect item definitions* update adds the seven
+figurine, charm and horseshoe definitions for Season Six. The backpack toggle
+uses the separate *MuMain inventory item states* feature and its configured
+item groups and numbers.
+
+The optional *Add MuEx Lesnar town dialogue* update adds Lesnar (584) at
+the minimap markers in Lorencia, Devias and Noria. It uses the existing NPC
+dialogue window in the MuMain client and preserves existing placements of 584.
+The update fills missing placements when an existing 584 already uses the
+passive dialogue window. Keep the MuEx dialogue and word tables
+in the client installation. The Arka War application, registration, exchange,
+admission and status actions require separate compatibility work.
 
 ## Preconditions
 

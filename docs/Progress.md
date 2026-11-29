@@ -90,6 +90,7 @@ complexity and effort). Complexity 0 means we wont implement it.
 | *JewelMix*                    | 0xBC              | 100%     | 4          |                                               |
 | *CrywolfGroup*              | 0xBD              | 100%     | 10         |                                               |
 | *IllusionTempleGroup*       | 0xBF              | 100%     | 10         | Team-based PvP mini game: relic pickup/delivery, scoring, skill points, special skills, rewards |
+| *InventoryItemEquip*        | 0xBF / 0x20       | Partial  | 2          | Optional MuMain state marker for configured inventory items. Item effects and duration are pending. |
 | FriendListRequest           | 0xC0              | 0%       | 0          | Not needed, friend list is sent automatically |
 | *FriendAdd*                   | 0xC1              | 100%     | 2          |                                               |
 | *WaitFriendAdd*               | 0xC2              | 100%     | 2          |                                               |
@@ -129,4 +130,6 @@ complexity and effort). Complexity 0 means we wont implement it.
 | *Hit*                         | 0x11      | 100%     | 10         |                                               |
 | *Teleport*                    | 0x15 | 100%     | 2          |                                               |
 | *Walk*                        | 0xD4     | 100%     | 10         |                                               |
+
+The chat server handles the three-byte `0x01` leave request by removing the player, notifying the remaining members, and closing the chat connection.
 

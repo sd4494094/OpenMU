@@ -4,6 +4,7 @@
 
 namespace MUnique.OpenMU.GameLogic.CastleSiege;
 
+using System.Text.Json;
 using System.Threading;
 using Microsoft.Extensions.Logging;
 using MUnique.OpenMU.DataModel.Configuration;
@@ -12,7 +13,7 @@ using MUnique.OpenMU.GameLogic.CastleSiege.NPC;
 using MUnique.OpenMU.GameLogic.Views.CastleSiege;
 
 /// <summary>
-/// Holds the runtime state of Castle Siege for one game context.
+/// Holds the runtime state of Castle Siege on the game context hosting the battlefield.
 /// </summary>
 /// <remarks>
 /// Runtime registrations and <see cref="ExecutionLock"/> are scoped to this game context. Deployments which run
@@ -25,9 +26,11 @@ public class CastleSiegeContext : IEventStateProvider
     private readonly IGameContext _gameContext;
     private readonly TimeProvider _timeProvider;
     private readonly System.Collections.Concurrent.ConcurrentDictionary<Player, CastleSiegeJoinSide> _notifiedPlayerJoinSides = new();
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<Player, byte> _activeBattleClients = new();
     private readonly System.Collections.Concurrent.ConcurrentDictionary<Player, byte> _siegeMapPlayers = new();
     private readonly System.Collections.Concurrent.ConcurrentDictionary<uint, CastleSiegeLifeStone> _lifeStones = new();
     private int _requestedState = -1;
+    private ParticipationSnapshot? _pendingSettlementSnapshot;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="CastleSiegeContext"/> class.
@@ -167,14 +170,49 @@ public class CastleSiegeContext : IEventStateProvider
     internal bool? LastBroadcastCrownAvailability { get; set; }
 
     /// <summary>
-    /// Gets a value indicating whether the context has been initialized.
+    /// Gets or sets a value indicating whether the context has been initialized.
     /// </summary>
-    internal bool IsInitialized { get; private set; }
+    internal bool IsInitialized { get; set; }
+
+    /// <summary>
+    /// Gets the UTC start time which uniquely identifies the current Castle Siege battle.
+    /// </summary>
+    internal DateTime? CurrentBattleStartUtc { get; private set; }
+
+    /// <summary>
+    /// Gets the number of participants preserved for a settlement which must be resumed.
+    /// </summary>
+    internal int PendingSettlementParticipantCount => this._pendingSettlementSnapshot?.ElapsedTicks.Count ?? 0;
 
     /// <summary>
     /// Gets the game context.
     /// </summary>
     internal IGameContext GameContext => this._gameContext;
+
+    /// <summary>
+    /// Gets the local game contexts whose players participate in this siege.
+    /// </summary>
+    /// <returns>The local contexts which share the siege state.</returns>
+    internal IEnumerable<IGameContext> GetLocalGameContexts()
+        => CastleSiegeContextResolver.GetConfiguredHost(this._gameContext) is not null
+            && this._gameContext is IGameServerContext { MapHostLocator: { } locator } server
+                ? locator.GetLocalContexts(server)
+                : [this._gameContext];
+
+    /// <summary>
+    /// Gets the online players of the local game contexts which share this siege.
+    /// </summary>
+    /// <returns>A snapshot of the online players.</returns>
+    internal async ValueTask<IReadOnlyList<Player>> GetLocalPlayersAsync()
+    {
+        var players = new List<Player>();
+        foreach (var context in this.GetLocalGameContexts())
+        {
+            players.AddRange(await context.GetPlayersAsync().ConfigureAwait(false) ?? []);
+        }
+
+        return players;
+    }
 
     /// <summary>
     /// Gets the clock used by Castle Siege runtime operations.
@@ -728,6 +766,23 @@ public class CastleSiegeContext : IEventStateProvider
     }
 
     /// <summary>
+    /// Synchronizes the client's battle flag when the phase or battlefield presence changes.
+    /// </summary>
+    /// <param name="player">The player to synchronize.</param>
+    /// <param name="onBattlefield">Whether the player is on the siege map.</param>
+    /// <returns>A task which represents the notification, when the flag changed.</returns>
+    internal ValueTask SynchronizeBattleStateAsync(Player player, bool onBattlefield)
+    {
+        var active = onBattlefield && this.IsEventRunning;
+        var changed = active
+            ? this._activeBattleClients.TryAdd(player, 0)
+            : this._activeBattleClients.TryRemove(player, out _);
+        return changed
+            ? player.InvokeViewPlugInAsync<ICastleSiegeBattleStatePlugIn>(view => view.ShowCastleSiegeBattleStateAsync(active))
+            : ValueTask.CompletedTask;
+    }
+
+    /// <summary>
     /// Assigns and sends the current Castle Siege side to a player entering the battle map.
     /// </summary>
     /// <param name="player">The player to synchronize.</param>
@@ -860,12 +915,76 @@ public class CastleSiegeContext : IEventStateProvider
         this.NpcController.InitializePersistentStructures();
         await this.LoadRegistrationsAsync().ConfigureAwait(false);
         await this.LoadFinalGuildListAsync().ConfigureAwait(false);
+        this.InitializeBattleOwner();
         var period = this.Schedule.GetCurrentEventPeriod(utcNow);
+        this.CurrentBattleStartUtc = null;
         this.SetPeriod(period);
+        this.RestoreParticipation(utcNow);
         await this.InitializeSiegeMapPlayersAsync().ConfigureAwait(false);
         this.NextNpcSaveUtc = utcNow.AddMinutes(2);
         this.IsInitialized = true;
         return period;
+    }
+
+    /// <summary>
+    /// Stores the participation accrued by the latest battle tick, including players who left the map.
+    /// </summary>
+    /// <returns>A task representing the checkpoint write.</returns>
+    internal async ValueTask SaveParticipationAsync()
+    {
+        if (this.SiegeData is null || this.CurrentState != CastleSiegeState.Start)
+        {
+            return;
+        }
+
+        var elapsedTicks = this.ParticipantTracking.ToArray()
+            .ToDictionary(entry => entry.Key, entry => entry.Value.ParticipationTime.Ticks);
+        var battleStartUtc = this.CurrentBattleStartUtc ?? this.StateStartTimeUtc;
+        var checkpoint = JsonSerializer.Serialize(new ParticipationSnapshot(battleStartUtc, elapsedTicks, this.StateEndTimeUtc));
+        if (checkpoint == this.SiegeData.ParticipationCheckpoint)
+        {
+            return;
+        }
+
+        await this.WriteParticipationCheckpointAsync(checkpoint).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Clears the completed or explicitly abandoned battle's participation checkpoint.
+    /// </summary>
+    internal async ValueTask ClearParticipationCheckpointAsync()
+    {
+        if (this.SiegeData.ParticipationCheckpoint is not null)
+        {
+            await this.WriteParticipationCheckpointAsync(null).ConfigureAwait(false);
+        }
+
+        this.CurrentBattleStartUtc = null;
+        this._pendingSettlementSnapshot = null;
+        this.ParticipantTracking.Clear();
+    }
+
+    /// <summary>
+    /// Restores participants from a durable checkpoint when resuming a completed battle settlement.
+    /// </summary>
+    internal void RestorePendingSettlementParticipants(DateTime utcNow)
+    {
+        if (this._pendingSettlementSnapshot is not { } snapshot)
+        {
+            return;
+        }
+
+        this.ParticipantTracking.Clear();
+        foreach (var (characterId, ticks) in snapshot.ElapsedTicks)
+        {
+            this.ParticipantTracking[characterId] = new CastleSiegeParticipant
+            {
+                CharacterId = characterId,
+                ParticipationTime = TimeSpan.FromTicks(ticks),
+                LastUpdateUtc = utcNow,
+                IsTracking = false,
+            };
+        }
     }
 
     /// <summary>
@@ -877,6 +996,11 @@ public class CastleSiegeContext : IEventStateProvider
         this.CurrentState = period.State;
         this.StateStartTimeUtc = period.StartUtc;
         this.StateEndTimeUtc = period.EndUtc;
+        if (period.State == CastleSiegeState.Start)
+        {
+            this.CurrentBattleStartUtc = period.StartUtc;
+        }
+
         this.NextNotificationUtc = DateTime.MaxValue;
         this.SentReadyCountdownMinutes.Clear();
     }
@@ -967,6 +1091,64 @@ public class CastleSiegeContext : IEventStateProvider
             .ConfigureAwait(false);
     }
 
+    private void RestoreParticipation(DateTime utcNow)
+    {
+        this.ParticipantTracking.Clear();
+        this._pendingSettlementSnapshot = null;
+        if (this.SiegeData.ParticipationCheckpoint is not { } checkpoint
+            || JsonSerializer.Deserialize<ParticipationSnapshot>(checkpoint) is not { } snapshot)
+        {
+            return;
+        }
+
+        var isActiveBattle = this.CurrentState == CastleSiegeState.Start && snapshot.BattleStartUtc == this.StateStartTimeUtc;
+        if (isActiveBattle)
+        {
+            this.CurrentBattleStartUtc = snapshot.BattleStartUtc;
+            RestoreSnapshotParticipants(snapshot, utcNow);
+            return;
+        }
+
+        var isDueSettlement = snapshot.BattleEndUtc is { } deadline
+            ? this.CurrentState == CastleSiegeState.End && deadline <= utcNow
+            : this.CurrentState == CastleSiegeState.End
+                && this.Schedule.CreatePeriod(CastleSiegeState.Start, snapshot.BattleStartUtc).EndUtc == this.StateStartTimeUtc;
+        if (isDueSettlement)
+        {
+            this.CurrentBattleStartUtc = snapshot.BattleStartUtc;
+            this._pendingSettlementSnapshot = snapshot;
+        }
+    }
+
+    private void RestoreSnapshotParticipants(ParticipationSnapshot snapshot, DateTime utcNow)
+    {
+        foreach (var (characterId, ticks) in snapshot.ElapsedTicks)
+        {
+            this.ParticipantTracking[characterId] = new CastleSiegeParticipant
+            {
+                CharacterId = characterId,
+                ParticipationTime = TimeSpan.FromTicks(ticks),
+                LastUpdateUtc = utcNow,
+                IsTracking = false,
+            };
+        }
+    }
+
+    private async ValueTask WriteParticipationCheckpointAsync(string? checkpoint)
+    {
+        using var context = this._gameContext.PersistenceContextProvider.CreateNewTypedContext(
+            typeof(CastleSiegeData), false, this._gameContext.Configuration);
+        var persistentData = await context.GetByIdAsync<CastleSiegeData>(this.SiegeData.Id).ConfigureAwait(false)
+            ?? throw new InvalidOperationException("The persistent Castle Siege state no longer exists.");
+        persistentData.ParticipationCheckpoint = checkpoint;
+        if (!await context.SaveChangesAsync().ConfigureAwait(false))
+        {
+            throw new InvalidOperationException("The Castle Siege participation checkpoint could not be saved.");
+        }
+
+        this.SiegeData.ParticipationCheckpoint = checkpoint;
+    }
+
     private async ValueTask InitializeSiegeMapPlayersAsync()
     {
         this._siegeMapPlayers.Clear();
@@ -975,7 +1157,7 @@ public class CastleSiegeContext : IEventStateProvider
             return;
         }
 
-        foreach (var player in await this._gameContext.GetPlayersAsync().ConfigureAwait(false))
+        foreach (var player in await this.GetLocalPlayersAsync().ConfigureAwait(false))
         {
             if (player.CurrentMap?.Definition.Number == siegeMapDefinition.Number)
             {
@@ -1070,4 +1252,6 @@ public class CastleSiegeContext : IEventStateProvider
         persistedGuild.GuildId = guildStatus.GuildId;
         return persistedGuild.Side;
     }
+
+    private sealed record ParticipationSnapshot(DateTime BattleStartUtc, Dictionary<Guid, long> ElapsedTicks, DateTime? BattleEndUtc);
 }

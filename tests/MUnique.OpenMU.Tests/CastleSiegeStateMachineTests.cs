@@ -9,6 +9,7 @@ using System.Runtime.InteropServices;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using MUnique.OpenMU.DataModel.Configuration;
+using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.CastleSiege;
@@ -956,6 +957,84 @@ public class CastleSiegeStateMachineTests
     private static DateTime ParseUtc(string utcTime)
     {
         return DateTime.Parse(utcTime, null, System.Globalization.DateTimeStyles.AdjustToUniversal);
+    }
+
+    /// <summary>
+    /// Verifies that a restart restores earned participation for the same battle without treating downtime as playtime.
+    /// </summary>
+    [Test]
+    public async ValueTask ParticipationCheckpointRestoresOnlyForSameBattleAsync()
+    {
+        var fixture = await CreateFixtureAsync().ConfigureAwait(false);
+        fixture.CastleSiegeConfiguration.RewardItemDefinition = new ItemDefinition();
+        var battle = fixture.CastleSiegeConfiguration.StateSchedule.Single(entry => entry.State == CastleSiegeState.Start);
+        var battleDay = new DateTime(2026, 8, 2, 0, 0, 0, DateTimeKind.Utc).AddDays((int)battle.DayOfWeek);
+        var start = battleDay.AddHours(battle.Hour).AddMinutes(battle.Minute);
+        var original = new CastleSiegeContext(fixture.GameContext.Object, fixture.CastleSiegeConfiguration);
+        await original.InitializeAsync(start).ConfigureAwait(false);
+        Assert.That(original.CurrentState, Is.EqualTo(CastleSiegeState.Start));
+        var characterId = Guid.NewGuid();
+        var accrued = TimeSpan.FromSeconds(18);
+        original.ParticipantTracking[characterId] = new CastleSiegeParticipant
+        {
+            CharacterId = characterId,
+            ParticipationTime = accrued,
+            LastUpdateUtc = start.Add(accrued),
+            IsTracking = true,
+        };
+        await original.SaveParticipationAsync().ConfigureAwait(false);
+
+        var restarted = new CastleSiegeContext(fixture.GameContext.Object, fixture.CastleSiegeConfiguration);
+        var restartTime = start.AddSeconds(30);
+        await restarted.InitializeAsync(restartTime).ConfigureAwait(false);
+        var restored = restarted.ParticipantTracking[characterId];
+        Assert.Multiple(() =>
+        {
+            Assert.That(restored.ParticipationTime, Is.EqualTo(accrued));
+            Assert.That(restored.IsTracking, Is.False);
+            Assert.That(restored.LastUpdateUtc, Is.EqualTo(restartTime));
+        });
+
+        var nextBattle = new CastleSiegeContext(fixture.GameContext.Object, fixture.CastleSiegeConfiguration);
+        await nextBattle.InitializeAsync(start.AddDays(7)).ConfigureAwait(false);
+        Assert.That(nextBattle.ParticipantTracking, Is.Empty);
+    }
+
+    /// <summary>
+    /// Verifies that an eligible participant snapshot is recovered when the host restarts in the End state.
+    /// </summary>
+    [Test]
+    public async ValueTask ParticipationCheckpointRestoresForSettlementAfterBattleDeadlineAsync()
+    {
+        var fixture = await CreateFixtureAsync().ConfigureAwait(false);
+        var battle = fixture.CastleSiegeConfiguration.StateSchedule.Single(entry => entry.State == CastleSiegeState.Start);
+        var battleDay = new DateTime(2026, 8, 2, 0, 0, 0, DateTimeKind.Utc).AddDays((int)battle.DayOfWeek);
+        var start = battleDay.AddHours(battle.Hour).AddMinutes(battle.Minute);
+        var original = new CastleSiegeContext(fixture.GameContext.Object, fixture.CastleSiegeConfiguration);
+        await original.InitializeAsync(start).ConfigureAwait(false);
+        var characterId = Guid.NewGuid();
+        original.ParticipantTracking[characterId] = new CastleSiegeParticipant
+        {
+            CharacterId = characterId,
+            ParticipationTime = TimeSpan.FromSeconds(18),
+            LastUpdateUtc = start.AddSeconds(18),
+            IsTracking = false,
+        };
+        await original.SaveParticipationAsync().ConfigureAwait(false);
+
+        var schedule = new CastleSiegeSchedule(fixture.CastleSiegeConfiguration.StateSchedule, TimeZoneInfo.Utc);
+        var battleEnd = schedule.CreatePeriod(CastleSiegeState.Start, start).EndUtc;
+        var restartTime = battleEnd.AddSeconds(30);
+        var restarted = new CastleSiegeContext(fixture.GameContext.Object, fixture.CastleSiegeConfiguration);
+        await restarted.InitializeAsync(restartTime).ConfigureAwait(false);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(restarted.CurrentState, Is.EqualTo(CastleSiegeState.End));
+            Assert.That(restarted.CurrentBattleStartUtc, Is.EqualTo(start));
+            Assert.That(restarted.ParticipantTracking, Is.Empty);
+            Assert.That(restarted.PendingSettlementParticipantCount, Is.EqualTo(1));
+        });
     }
 
     private static IEnumerable<CastleSiegeStateScheduleEntry> CreateSchedule()

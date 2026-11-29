@@ -442,19 +442,17 @@
   </data>
   <data name="AddCreatorGoddessNpc_Name" xml:space="preserve"><value>Add Creator Goddess Aria</value></data>
   <data name="AddCreatorGoddessNpc_Description" xml:space="preserve"><value>Adds the decorative creator goddess at Lorencia (147,133) beside Noah, preserving existing placements and settings.</value></data>
-  <data name="SetMuExSeedSpherePrices_Name" xml:space="preserve"><value>MuEx seed sphere prices</value></data>
-  <data name="SetMuExSeedSpherePrices_Description" xml:space="preserve"><value>Sets fixed prices for seed spheres (12,100–129) to the MuEx client catalog values. Select for a realm using that catalog.</value></data>
-  <data name="AddMuExElementalTalismans_Name" xml:space="preserve">
-    <value>MuEx elemental upgrade talismans</value>
+  <data name="AddMuExCommissionItems_Name" xml:space="preserve">
+    <value>MuEx level 2 commission items</value>
   </data>
-  <data name="AddMuExElementalTalismans_Description" xml:space="preserve">
-    <value>Adds the two elemental upgrade talismans to the inventory catalog. Existing definitions are preserved. Elemental upgrades are configured separately.</value>
+  <data name="AddMuExCommissionItems_Description" xml:space="preserve">
+    <value>Adds the level 2 commission letter and completion scroll definitions. Existing item definitions are preserved.</value>
   </data>
-  <data name="AddMuExBattlefieldSpoils_Name" xml:space="preserve">
-    <value>MuEx Battlefield Spoils</value>
+  <data name="AddMuExMemoryResetItems_Name" xml:space="preserve">
+    <value>MuEx memory reset items</value>
   </data>
-  <data name="AddMuExBattlefieldSpoils_Description" xml:space="preserve">
-    <value>Adds the Battlefield Spoils item definition. Existing definitions are preserved.</value>
+  <data name="AddMuExMemoryResetItems_Description" xml:space="preserve">
+    <value>Adds the inks, spirit parchment and forgetfulness scroll item definitions. Existing item definitions are preserved.</value>
   </data>
   <data name="AddMuExWingTalismans_Name" xml:space="preserve">
     <value>MuEx wing and cape talismans</value>
@@ -467,5 +465,53 @@
   </data>
   <data name="AddMuExDarkLightningPendant_Description" xml:space="preserve">
     <value>Adds the dark lightning pendant as a separate item, using the ordinary pendant’s base equipment properties. Shop and set entries are configured separately.</value>
+  </data>
+  <data name="AddMuExDarkangelStaff_Name" xml:space="preserve">
+    <value>Add the MuEx Darkangel Staff</value>
+  </data>
+  <data name="AddMuExDarkangelStaff_Description" xml:space="preserve">
+    <value>Adds the Darkangel Staff item and its offhand class restriction to the Season 6 configuration.</value>
+  </data>
+  <data name="AddMuExElementalTalismans_Name" xml:space="preserve">
+    <value>MuEx elemental upgrade talismans</value>
+  </data>
+  <data name="AddMuExElementalTalismans_Description" xml:space="preserve">
+    <value>Adds the two elemental upgrade talismans to the inventory catalog. Existing definitions are preserved. Elemental upgrades are configured separately.</value>
+  </data>
+  <data name="AddMuExBattlefieldSpoils_Name" xml:space="preserve">
+    <value>MuEx Battlefield Spoils</value>
+  </data>
+  <data name="AddMuExBattlefieldSpoils_Description" xml:space="preserve">
+    <value>Adds the Battlefield Spoils item definition. Existing definitions are preserved.</value>
+  </data>
+  <data name="SetMuExSeedSpherePrices_Name" xml:space="preserve">
+    <value>MuEx seed sphere prices</value>
+  </data>
+  <data name="SetMuExSeedSpherePrices_Description" xml:space="preserve">
+    <value>Sets fixed prices for seed spheres (12,100–129) to the MuEx client catalog values. Select for a realm using that catalog.</value>
+  </data>
+  <data name="AddMuExHolySpiritStaffAndSuccubusSet_Name" xml:space="preserve">
+    <value>MuEx Holy Spirit Staff and Succubus equipment</value>
+  </data>
+  <data name="AddMuExHolySpiritStaffAndSuccubusSet_Description" xml:space="preserve">
+    <value>Adds optional item definitions for the Holy Spirit Staff and five Succubus armor pieces. Does not add drop or crafting rules.</value>
+  </data>
+  <data name="SetMuExWarpRequirements_Name" xml:space="preserve">
+    <value>MuEx travel requirements and landing areas</value>
+  </data>
+  <data name="SetMuExWarpRequirements_Description" xml:space="preserve">
+    <value>Sets MuEx travel requirements for Crywolf Fortress and Loren Market and adjusts the menu landing areas for Arena, Tarkan and Tarkan 2. Select for a realm with matching MuEx client menu data.</value>
+  </data>
+  <data name="AddMuExInventoryEffectItems_Name" xml:space="preserve">
+    <value>Add MuEx inventory effect item definitions</value>
+  </data>
+  <data name="AddMuExInventoryEffectItems_Description" xml:space="preserve">
+    <value>Adds seven inventory item definitions for MuEx figurines, charms, and the worn horseshoe. Leaves sale settings and inventory state feature configuration to the operator.</value>
+  </data>
+  <data name="AddMuExLesnarDialogue_Name" xml:space="preserve">
+    <value>Add MuEx Lesnar town dialogue</value>
+  </data>
+  <data name="AddMuExLesnarDialogue_Description" xml:space="preserve">
+    <value>Adds Lesnar at the three MuEx minimap markers and opens his local dialogue. Arka War actions require separate support.</value>
   </data>
 </root>

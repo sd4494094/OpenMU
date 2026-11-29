@@ -151,6 +151,24 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Adds the level 2 commission letter and completion scroll definitions. Existing item definitions are preserved..
+        /// </summary>
+        public static string AddMuExCommissionItems_Description {
+            get {
+                return ResourceManager.GetString("AddMuExCommissionItems_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to MuEx level 2 commission items.
+        /// </summary>
+        public static string AddMuExCommissionItems_Name {
+            get {
+                return ResourceManager.GetString("AddMuExCommissionItems_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Adds the ring, which can be dropped at level 40..
         /// </summary>
         public static string AddRingOfWarriorLevel40ForNewCharacters_Description {
@@ -1076,6 +1094,133 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
                 return ResourceManager.GetString("AddCreatorGoddessNpc_Description", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Adds the inks, spirit parchment and forgetfulness scroll item definitions. Existing item definitions are preserved..
+        /// </summary>
+        public static string AddMuExMemoryResetItems_Description {
+            get {
+                return ResourceManager.GetString("AddMuExMemoryResetItems_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to MuEx memory reset items.
+        /// </summary>
+        public static string AddMuExMemoryResetItems_Name {
+            get {
+                return ResourceManager.GetString("AddMuExMemoryResetItems_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Adds ten inventory item definitions for the MuEx wing and cape talismans. Existing definitions are preserved. Crafting recipes are configured separately..
+        /// </summary>
+        public static string AddMuExWingTalismans_Description {
+            get {
+                return ResourceManager.GetString("AddMuExWingTalismans_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to MuEx wing and cape talismans.
+        /// </summary>
+        public static string AddMuExWingTalismans_Name {
+            get {
+                return ResourceManager.GetString("AddMuExWingTalismans_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Adds the dark lightning pendant as a separate item, using the ordinary pendant’s base equipment properties. Shop and set entries are configured separately..
+        /// </summary>
+        public static string AddMuExDarkLightningPendant_Description {
+            get {
+                return ResourceManager.GetString("AddMuExDarkLightningPendant_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to MuEx dark lightning pendant.
+        /// </summary>
+        public static string AddMuExDarkLightningPendant_Name {
+            get {
+                return ResourceManager.GetString("AddMuExDarkLightningPendant_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Adds the Darkangel Staff item and its offhand class restriction to the Season 6 configuration..
+        /// </summary>
+        public static string AddMuExDarkangelStaff_Description {
+            get {
+                return ResourceManager.GetString("AddMuExDarkangelStaff_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Add the MuEx Darkangel Staff.
+        /// </summary>
+        public static string AddMuExDarkangelStaff_Name {
+            get {
+                return ResourceManager.GetString("AddMuExDarkangelStaff_Name", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Adds the two elemental upgrade talismans to the inventory catalog. Existing definitions are preserved. Elemental upgrades are configured separately..
+        /// </summary>
+        public static string AddMuExElementalTalismans_Description {
+            get {
+                return ResourceManager.GetString("AddMuExElementalTalismans_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to MuEx elemental upgrade talismans.
+        /// </summary>
+        public static string AddMuExElementalTalismans_Name {
+            get {
+                return ResourceManager.GetString("AddMuExElementalTalismans_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Adds the Battlefield Spoils item definition. Existing definitions are preserved..
+        /// </summary>
+        public static string AddMuExBattlefieldSpoils_Description {
+            get {
+                return ResourceManager.GetString("AddMuExBattlefieldSpoils_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to MuEx Battlefield Spoils.
+        /// </summary>
+        public static string AddMuExBattlefieldSpoils_Name {
+            get {
+                return ResourceManager.GetString("AddMuExBattlefieldSpoils_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Adds optional item definitions for the Holy Spirit Staff and five Succubus armor pieces. Does not add drop or crafting rules..
+        /// </summary>
+        public static string AddMuExHolySpiritStaffAndSuccubusSet_Description {
+            get {
+                return ResourceManager.GetString("AddMuExHolySpiritStaffAndSuccubusSet_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to MuEx Holy Spirit Staff and Succubus equipment.
+        /// </summary>
+        public static string AddMuExHolySpiritStaffAndSuccubusSet_Name {
+            get {
+                return ResourceManager.GetString("AddMuExHolySpiritStaffAndSuccubusSet_Name", resourceCulture);
+            }
+        }
+
+
         /// <summary>
         ///   Looks up a localized string similar to Sets fixed prices for seed spheres (12,100–129) to the MuEx client catalog values. Select for a realm using that catalog..
         /// </summary>
@@ -1093,77 +1238,56 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
                 return ResourceManager.GetString("SetMuExSeedSpherePrices_Name", resourceCulture);
             }
         }
+
         /// <summary>
-        ///   Looks up a localized string similar to MuEx elemental upgrade talismans.
+        ///   Looks up a localized string similar to Sets Crywolf Fortress to level 10 and free travel, and Loren Market to level 1 and 10,000 Zen. Select for a realm with matching MuEx client menu data..
         /// </summary>
-        public static string AddMuExElementalTalismans_Name {
+        public static string SetMuExWarpRequirements_Description {
             get {
-                return ResourceManager.GetString("AddMuExElementalTalismans_Name", resourceCulture);
+                return ResourceManager.GetString("SetMuExWarpRequirements_Description", resourceCulture);
             }
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Adds the two elemental upgrade talismans to the inventory catalog. Existing definitions are preserved. Elemental upgrades are configured separately..
+        ///   Looks up a localized string similar to MuEx Crywolf Fortress and Loren Market travel.
         /// </summary>
-        public static string AddMuExElementalTalismans_Description {
+        public static string SetMuExWarpRequirements_Name {
             get {
-                return ResourceManager.GetString("AddMuExElementalTalismans_Description", resourceCulture);
+                return ResourceManager.GetString("SetMuExWarpRequirements_Name", resourceCulture);
             }
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to MuEx Battlefield Spoils.
+        ///   Looks up a localized string similar to Adds seven inventory item definitions for MuEx figurines, charms, and the worn horseshoe. Leaves sale settings and inventory state feature configuration to the operator..
         /// </summary>
-        public static string AddMuExBattlefieldSpoils_Name {
+        public static string AddMuExInventoryEffectItems_Description {
             get {
-                return ResourceManager.GetString("AddMuExBattlefieldSpoils_Name", resourceCulture);
+                return ResourceManager.GetString("AddMuExInventoryEffectItems_Description", resourceCulture);
             }
         }
-
         /// <summary>
-        ///   Looks up a localized string similar to Adds the Battlefield Spoils item definition. Existing definitions are preserved..
+        ///   Looks up a localized string similar to Add MuEx inventory effect item definitions.
         /// </summary>
-        public static string AddMuExBattlefieldSpoils_Description {
+        public static string AddMuExInventoryEffectItems_Name {
             get {
-                return ResourceManager.GetString("AddMuExBattlefieldSpoils_Description", resourceCulture);
+                return ResourceManager.GetString("AddMuExInventoryEffectItems_Name", resourceCulture);
             }
         }
-
         /// <summary>
-        ///   Looks up a localized string similar to MuEx wing and cape talismans.
+        ///   Looks up a localized string similar to Add MuEx Lesnar town dialogue.
         /// </summary>
-        public static string AddMuExWingTalismans_Name {
+        public static string AddMuExLesnarDialogue_Name {
             get {
-                return ResourceManager.GetString("AddMuExWingTalismans_Name", resourceCulture);
+                return ResourceManager.GetString("AddMuExLesnarDialogue_Name", resourceCulture);
             }
         }
-
         /// <summary>
-        ///   Looks up a localized string similar to Adds ten inventory item definitions for the MuEx wing and cape talismans. Existing definitions are preserved. Crafting recipes are configured separately..
+        ///   Looks up a localized string similar to Adds Lesnar at the three MuEx minimap markers and opens his local dialogue. Arka War actions require separate support..
         /// </summary>
-        public static string AddMuExWingTalismans_Description {
+        public static string AddMuExLesnarDialogue_Description {
             get {
-                return ResourceManager.GetString("AddMuExWingTalismans_Description", resourceCulture);
+                return ResourceManager.GetString("AddMuExLesnarDialogue_Description", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Looks up a localized string similar to MuEx dark lightning pendant.
-        /// </summary>
-        public static string AddMuExDarkLightningPendant_Name {
-            get {
-                return ResourceManager.GetString("AddMuExDarkLightningPendant_Name", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Adds the dark lightning pendant as a separate item, using the ordinary pendant’s base equipment properties. Shop and set entries are configured separately..
-        /// </summary>
-        public static string AddMuExDarkLightningPendant_Description {
-            get {
-                return ResourceManager.GetString("AddMuExDarkLightningPendant_Description", resourceCulture);
-            }
-        }
-
     }
 }

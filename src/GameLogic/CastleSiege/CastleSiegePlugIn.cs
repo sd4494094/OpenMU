@@ -100,6 +100,7 @@ public class CastleSiegePlugIn : IPeriodicTaskPlugIn, IObjectAddedToMapPlugIn, I
             this._timeProvider.GetUtcNow().UtcDateTime);
         // See PlayerStateChangedAsync for why this doesn't take the ExecutionLock.
         context.NpcController.ClearMachineOperator(player);
+        await context.SynchronizeBattleStateAsync(player, false).ConfigureAwait(false);
         await context.ClearPlayerJoinSideAsync(player).ConfigureAwait(false);
     }
 
@@ -191,7 +192,8 @@ public class CastleSiegePlugIn : IPeriodicTaskPlugIn, IObjectAddedToMapPlugIn, I
     /// <returns>The Castle Siege context, or <see langword="null"/>.</returns>
     public CastleSiegeContext? GetContext(IGameContext gameContext)
     {
-        return this._contexts.TryGetValue(gameContext, out var context) ? context : null;
+        var owner = CastleSiegeContextResolver.GetConfiguredHost(gameContext)?.Context ?? gameContext;
+        return this._contexts.TryGetValue(owner, out var context) ? context : null;
     }
 
     /// <summary>
@@ -222,6 +224,22 @@ public class CastleSiegePlugIn : IPeriodicTaskPlugIn, IObjectAddedToMapPlugIn, I
             return;
         }
 
+        if (configuration.CastleSiegeMapDefinition is { } siegeMap
+            && gameContext is IGameServerContext { MapOwnershipLocator: { } ownershipLocator } server)
+        {
+            var ownerServerId = await ownershipLocator.GetOwnerServerIdAsync(server, checked((ushort)siegeMap.Number)).ConfigureAwait(false);
+            if (ownerServerId != server.Id)
+            {
+                return;
+            }
+        }
+
+        if (CastleSiegeContextResolver.GetConfiguredHost(gameContext) is { } host
+            && (!host.IsStarted || !ReferenceEquals(host.Context, gameContext)))
+        {
+            return;
+        }
+
         var logger = gameContext.LoggerFactory.CreateLogger(this.GetType().Name);
         using var scope = logger.BeginScope(gameContext);
         CastleSiegeContext context;
@@ -240,23 +258,34 @@ public class CastleSiegePlugIn : IPeriodicTaskPlugIn, IObjectAddedToMapPlugIn, I
             return;
         }
 
+        var isInitializing = !context.IsInitialized;
         try
         {
             var utcNow = this._timeProvider.GetUtcNow().UtcDateTime;
             if (!context.IsInitialized)
             {
-                await context.InitializeAsync(utcNow).ConfigureAwait(false);
+                var period = await context.InitializeAsync(utcNow).ConfigureAwait(false);
+                if (context.CurrentBattleStartUtc is { } battleStart
+                    && (period.State != CastleSiegeState.Start || battleStart != period.StartUtc))
+                {
+                    await SettleBattleAsync(context).ConfigureAwait(false);
+                    context.SetPeriod(period);
+                }
+
                 await CleanUpMissedCycleEndAsync(context, logger).ConfigureAwait(false);
                 context.NextEconomySaveUtc = utcNow + EconomySaveInterval;
                 this.ConfigureNotifications(context, utcNow);
                 await this.OnEnterStateAsync(context, true).ConfigureAwait(false);
                 await CastleSiegeEconomyNotifier.BroadcastTaxRatesAsync(context).ConfigureAwait(false);
                 await this.BroadcastStateUpdateAsync(context).ConfigureAwait(false);
+                context.IsInitialized = true;
                 logger.LogInformation(
                     "Castle Siege initialized in state {state}; the state ends at {stateEndUtc}.",
                     context.CurrentState,
                     context.StateEndTimeUtc);
             }
+
+            isInitializing = false;
 
             var forceRequestVersion = Volatile.Read(ref this._forceRequestVersion);
             var contextStateRequested = context.TryTakeRequestedState(out var requestedState);
@@ -279,6 +308,11 @@ public class CastleSiegePlugIn : IPeriodicTaskPlugIn, IObjectAddedToMapPlugIn, I
         }
         catch (Exception ex)
         {
+            if (isInitializing)
+            {
+                context.IsInitialized = false;
+            }
+
             logger.LogError(ex, "Unexpected error while executing the Castle Siege state machine.");
         }
         finally
@@ -291,8 +325,8 @@ public class CastleSiegePlugIn : IPeriodicTaskPlugIn, IObjectAddedToMapPlugIn, I
     /// Broadcasts a state update to players on the Castle Siege map.
     /// </summary>
     /// <param name="context">The Castle Siege context.</param>
-    /// <remarks>The packet-backed implementation is added with the Castle Siege network view phase.</remarks>
-    protected virtual ValueTask BroadcastStateUpdateAsync(CastleSiegeContext context) => ValueTask.CompletedTask;
+    protected virtual ValueTask BroadcastStateUpdateAsync(CastleSiegeContext context)
+        => context.ForEachSiegePlayerAsync(player => context.SynchronizeBattleStateAsync(player, true).AsTask());
 
     /// <summary>
     /// Clears the registrations and the selected guilds of the previous cycle, if the server
@@ -380,8 +414,13 @@ public class CastleSiegePlugIn : IPeriodicTaskPlugIn, IObjectAddedToMapPlugIn, I
         CastleSiegeContext context)
     {
         await CastleSiegeEconomyNotifier.SynchronizePlayerAsync(context, player).ConfigureAwait(false);
-        if (context.CurrentState is not (CastleSiegeState.Ready or CastleSiegeState.Start)
-            || context.Configuration.CastleSiegeMapDefinition?.Number != map.Definition.Number)
+        if (context.Configuration.CastleSiegeMapDefinition?.Number != map.Definition.Number)
+        {
+            return;
+        }
+
+        await context.SynchronizeBattleStateAsync(player, true).ConfigureAwait(false);
+        if (context.CurrentState is not (CastleSiegeState.Ready or CastleSiegeState.Start))
         {
             return;
         }
@@ -425,6 +464,15 @@ public class CastleSiegePlugIn : IPeriodicTaskPlugIn, IObjectAddedToMapPlugIn, I
             }
         }
 
+        if (period.State == CastleSiegeState.End)
+        {
+            await SettleBattleAsync(context).ConfigureAwait(false);
+        }
+        else if (previousState == CastleSiegeState.Start)
+        {
+            await context.ClearParticipationCheckpointAsync().ConfigureAwait(false);
+        }
+
         await this.OnExitStateAsync().ConfigureAwait(false);
 
         context.SetPeriod(period);
@@ -453,6 +501,14 @@ public class CastleSiegePlugIn : IPeriodicTaskPlugIn, IObjectAddedToMapPlugIn, I
             var registrationPeriod = context.Schedule.CreateEarlyStartPeriod(CastleSiegeState.RegisterGuild, period.StartUtc);
             await this.ChangeStateAsync(context, registrationPeriod, logger).ConfigureAwait(false);
         }
+    }
+
+    private static async ValueTask SettleBattleAsync(CastleSiegeContext context)
+    {
+        context.RestorePendingSettlementParticipants(context.TimeProvider.GetUtcNow().UtcDateTime);
+        await CastleSiegeCrownMechanics.CheckResultAsync(context).ConfigureAwait(false);
+        await CastleSiegeParticipantTracker.AwardRewardsAsync(context).ConfigureAwait(false);
+        await context.ClearParticipationCheckpointAsync().ConfigureAwait(false);
     }
 
     private void ConfigureNotifications(CastleSiegeContext context, DateTime utcNow)
@@ -495,6 +551,9 @@ public class CastleSiegePlugIn : IPeriodicTaskPlugIn, IObjectAddedToMapPlugIn, I
                 await context.NpcController.PrepareAsync().ConfigureAwait(false);
                 await context.NpcController.CloseGatesAsync().ConfigureAwait(false);
                 await context.SetPlayerJoinSideAsync().ConfigureAwait(false);
+
+                // Guild membership can arrive after a player has entered the battlefield.
+                context.NextParticipantUpdateUtc = this._timeProvider.GetUtcNow().UtcDateTime + ParticipantUpdateInterval;
                 break;
             case CastleSiegeState.Start:
                 if (context.FinalGuildList.IsEmpty)
@@ -530,13 +589,6 @@ public class CastleSiegePlugIn : IPeriodicTaskPlugIn, IObjectAddedToMapPlugIn, I
                 context.NextMiniMapUpdateUtc = utcNow + MiniMapUpdateInterval;
                 break;
             case CastleSiegeState.End:
-                await CastleSiegeCrownMechanics.CheckResultAsync(context).ConfigureAwait(false);
-                if (!isStartup)
-                {
-                    await CastleSiegeParticipantTracker.AwardRewardsAsync(context).ConfigureAwait(false);
-                    context.ParticipantTracking.Clear();
-                }
-
                 await context.SaveNpcStatesAsync().ConfigureAwait(false);
                 await context.NpcController.DespawnMachinesAsync().ConfigureAwait(false);
                 break;
@@ -571,6 +623,12 @@ public class CastleSiegePlugIn : IPeriodicTaskPlugIn, IObjectAddedToMapPlugIn, I
     {
         await PersistEconomyIfDueAsync(context, utcNow).ConfigureAwait(false);
 
+        if (context.CurrentState == CastleSiegeState.End && context.CurrentBattleStartUtc is not null)
+        {
+            await SettleBattleAsync(context).ConfigureAwait(false);
+            context.ParticipantTracking.Clear();
+        }
+
         if (context.NextNotificationUtc <= utcNow)
         {
             await this.SendStateNotificationAsync(context).ConfigureAwait(false);
@@ -585,13 +643,15 @@ public class CastleSiegePlugIn : IPeriodicTaskPlugIn, IObjectAddedToMapPlugIn, I
             await this.SendReadyCountdownIfDueAsync(context, utcNow).ConfigureAwait(false);
         }
 
-        if (context.CurrentState == CastleSiegeState.Start
+        if (context.CurrentState is CastleSiegeState.Ready or CastleSiegeState.Start
             && context.NextParticipantUpdateUtc <= utcNow)
         {
             await context.SetPlayerJoinSideAsync().ConfigureAwait(false);
-            await CastleSiegeParticipantTracker
-                .TrackAsync(context, utcNow)
-                .ConfigureAwait(false);
+            if (context.CurrentState == CastleSiegeState.Start)
+            {
+                await CastleSiegeParticipantTracker.TrackAsync(context, utcNow).ConfigureAwait(false);
+            }
+
             context.NextParticipantUpdateUtc = GetNextInterval(
                 context.StateStartTimeUtc,
                 utcNow,
@@ -641,11 +701,14 @@ public class CastleSiegePlugIn : IPeriodicTaskPlugIn, IObjectAddedToMapPlugIn, I
 
         if (context.SentReadyCountdownMinutes.Add(remainingMinutes))
         {
-            await context.GameContext.SendGlobalNotificationAsync(LocalizedString.FromResource(() => PlayerMessage.CastleSiegeStartsInMinutes), remainingMinutes).ConfigureAwait(false);
+            foreach (var gameContext in context.GetLocalGameContexts())
+            {
+                await gameContext.SendGlobalNotificationAsync(LocalizedString.FromResource(() => PlayerMessage.CastleSiegeStartsInMinutes), remainingMinutes).ConfigureAwait(false);
+            }
         }
     }
 
-    private ValueTask SendStateNotificationAsync(CastleSiegeContext context)
+    private async ValueTask SendStateNotificationAsync(CastleSiegeContext context)
     {
         var message = context.CurrentState switch
         {
@@ -656,8 +719,12 @@ public class CastleSiegePlugIn : IPeriodicTaskPlugIn, IObjectAddedToMapPlugIn, I
             _ => (LocalizedString?)null,
         };
 
-        return message is null
-            ? ValueTask.CompletedTask
-            : context.GameContext.SendGlobalNotificationAsync(message.Value);
+        if (message is { } notification)
+        {
+            foreach (var gameContext in context.GetLocalGameContexts())
+            {
+                await gameContext.SendGlobalNotificationAsync(notification).ConfigureAwait(false);
+            }
+        }
     }
 }

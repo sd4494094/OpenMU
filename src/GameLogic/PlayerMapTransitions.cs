@@ -4,6 +4,7 @@
 
 namespace MUnique.OpenMU.GameLogic;
 
+using MUnique.OpenMU.GameLogic.CastleSiege;
 using MUnique.OpenMU.GameLogic.PlayerActions;
 using MUnique.OpenMU.GameLogic.PlugIns;
 using MUnique.OpenMU.GameLogic.Views;
@@ -142,7 +143,8 @@ internal sealed class PlayerMapTransitions
     /// Moves the player to the specified gate.
     /// </summary>
     /// <param name="gate">The gate to which the player should be moved.</param>
-    public async ValueTask WarpToAsync(ExitGate gate)
+    /// <param name="chargedZen">The fee already deducted for this warp.</param>
+    public async ValueTask WarpToAsync(ExitGate gate, int chargedZen = 0)
     {
         var player = this._player;
         if (player.PlayerState.CurrentState.IsDisconnectedOrFinished() || player.SelectedCharacter is null)
@@ -157,6 +159,23 @@ internal sealed class PlayerMapTransitions
         {
             player.Logger.LogWarning("Player {player} can't be warped to the inactive map {map}.", player, inactiveMap);
             await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.MapIsNotActive)).ConfigureAwait(false);
+            return;
+        }
+
+        if (player.PlayerState.CurrentState == PlayerState.NpcDialogOpened
+            && player.OpenedNpc is { Definition.NpcWindow: NpcWindow.NpcDialog })
+        {
+            // The client closes its window after loading the map. Close the server dialog
+            // while the player can still transition from NpcDialogOpened to EnteredWorld.
+            await new CloseNpcDialogAction().CloseNpcDialogAsync(player).ConfigureAwait(false);
+            if (player.PlayerState.CurrentState == PlayerState.NpcDialogOpened)
+            {
+                return;
+            }
+        }
+
+        if (!isRespawnOnSameMap && await player.TrySwitchGameServerAsync(gate, chargedZen).ConfigureAwait(false))
+        {
             return;
         }
 
@@ -283,6 +302,36 @@ internal sealed class PlayerMapTransitions
             return;
         }
 
+        if (player.GameContext is IGameServerContext
+            {
+                MapHostLocator: null,
+                MapOwnershipLocator: { } ownershipLocator,
+            } serverContext
+            && player.GameContext.Configuration.CastleSiegeConfiguration is { Enabled: true, CastleSiegeMapDefinition: { } siegeMap }
+            && player.CurrentMap.Definition.Number == siegeMap.Number)
+        {
+            var ownerServerId = await ownershipLocator.GetOwnerServerIdAsync(serverContext, checked((ushort)siegeMap.Number)).ConfigureAwait(false);
+            if (ownerServerId != serverContext.Id)
+            {
+                var position = player.Position;
+                var ownerGate = new ExitGate
+                {
+                    Map = player.CurrentMap.Definition,
+                    X1 = position.X,
+                    X2 = position.X,
+                    Y1 = position.Y,
+                    Y2 = position.Y,
+                };
+                await player.TrySwitchGameServerAsync(ownerGate, 0).ConfigureAwait(false);
+                if (player.PlayerState.CurrentState != PlayerState.Finished)
+                {
+                    await this.WarpToHomeMapAsync().ConfigureAwait(false);
+                }
+
+                return;
+            }
+        }
+
         await this._summon.AddToMapAsync(player.CurrentMap).ConfigureAwait(false);
     }
 
@@ -382,6 +431,20 @@ internal sealed class PlayerMapTransitions
         if (player.CurrentMiniGame?.Map is { } miniGameMap && miniGameMap.Definition.Number == mapDefinition.Number)
         {
             return miniGameMap;
+        }
+
+        if (player.GameContext.Configuration.CastleSiegeConfiguration?.CastleSiegeMapDefinition?.Number == mapDefinition.Number
+            && CastleSiegeContextResolver.GetConfiguredHost(player.GameContext) is { } siegeHost)
+        {
+            if (siegeHost.IsStarted
+                && await siegeHost.Context.GetMapAsync(mapNumber).ConfigureAwait(false) is { IsTornDown: false } siegeMap
+                && CastleSiegeContextResolver.GetConfiguredHost(player.GameContext) is { IsStarted: true } activeHost
+                && ReferenceEquals(siegeHost.Context, activeHost.Context))
+            {
+                return siegeMap;
+            }
+
+            return null;
         }
 
         if (await player.GameContext.GetMapAsync(mapNumber).ConfigureAwait(false) is { } hostedMap)

@@ -5,11 +5,17 @@
 namespace MUnique.OpenMU.GameServer.RemoteView;
 
 using System.Buffers;
+using System.Buffers.Binary;
+using System.Net;
 using Microsoft.Extensions.Logging;
+using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.Views;
+using MUnique.OpenMU.GameLogic.Views.World;
 using MUnique.OpenMU.GameServer.MessageHandler;
+using MUnique.OpenMU.GameServer.MessageHandler.Login;
 using MUnique.OpenMU.Network;
+using MUnique.OpenMU.Network.Packets.ServerToClient;
 using MUnique.OpenMU.Network.PlugIns;
 using MUnique.OpenMU.PlugIns;
 
@@ -104,6 +110,58 @@ public class RemotePlayer : Player, IClientVersionProvider, IHasIpAddress
         return new ViewPlugInContainer(this, this.ClientVersion, this.GameContext.PlugInManager);
     }
 
+    /// <inheritdoc />
+    protected override async ValueTask<bool> TrySwitchGameServerAsync(ExitGate gate, int chargedZen)
+    {
+        if (this.GameServerContext is not GameServerContext { MapTransferDirectory: { } directory } gameServerContext
+            || gate.Map is not { } map
+            || !this.ClientVersion.IsPlugInSuitable(typeof(MapTransferAuthenticationHandlerPlugIn))
+            || this.PlayerState.CurrentState != GameLogic.PlayerState.EnteredWorld)
+        {
+            return false;
+        }
+
+        var mapNumber = checked((ushort)map.Number);
+        var isSiegeMap = this.GameContext.Configuration.CastleSiegeConfiguration is { Enabled: true, CastleSiegeMapDefinition: { } siegeMap }
+            && siegeMap.Number == map.Number;
+        if (isSiegeMap && gameServerContext.MapOwnershipLocator is { } ownershipLocator)
+        {
+            var ownerServerId = await ownershipLocator.GetOwnerServerIdAsync(gameServerContext, mapNumber).ConfigureAwait(false);
+            if (ownerServerId == gameServerContext.Id)
+            {
+                return false;
+            }
+
+            if (ownerServerId is { } targetServerId
+                && await directory.FindDestinationOnServerAsync(gameServerContext, targetServerId, mapNumber, this.ClientVersion).ConfigureAwait(false) is { } siegeDestination
+                && await this.TransferToServerAsync(gate, siegeDestination.ServerId, chargedZen,
+                    credential => this.SendMapTransferAsync(siegeDestination.ServerId, siegeDestination.EndPoint, credential)).ConfigureAwait(false))
+            {
+                return true;
+            }
+
+            this.Money += chargedZen;
+            await this.InvokeViewPlugInAsync<IMapChangePlugIn>(view => view.MapChangeFailedAsync()).ConfigureAwait(false);
+            return true;
+        }
+
+        if (await this.GameContext.GetMapAsync(mapNumber).ConfigureAwait(false) is not null)
+        {
+            return false;
+        }
+
+        if (await directory.FindDestinationAsync(this.GameServerContext, mapNumber, this.ClientVersion).ConfigureAwait(false) is { } destination
+            && await this.TransferToServerAsync(gate, destination.ServerId, chargedZen,
+                credential => this.SendMapTransferAsync(destination.ServerId, destination.EndPoint, credential)).ConfigureAwait(false))
+        {
+            return true;
+        }
+
+        this.Money += chargedZen;
+        await this.InvokeViewPlugInAsync<IMapChangePlugIn>(view => view.MapChangeFailedAsync()).ConfigureAwait(false);
+        return true;
+    }
+
     /// <inheritdoc/>
     protected override async ValueTask InternalDisconnectAsync()
     {
@@ -158,6 +216,22 @@ public class RemotePlayer : Player, IClientVersionProvider, IHasIpAddress
             // connection ever accepted stays reachable from it, even one which never logged in.
             this.MainPacketHandler.Dispose();
         }
+    }
+
+    private ValueTask SendMapTransferAsync(byte serverId, IPEndPoint endpoint, Guid credential)
+    {
+        if (this.Connection is not { Connected: true } connection)
+        {
+            throw new InvalidOperationException("The source game connection is already closed.");
+        }
+
+        Span<byte> bytes = stackalloc byte[16];
+        credential.TryWriteBytes(bytes);
+        return connection.SendMapServerChangeInfoAsync(endpoint.Address.ToString(), (ushort)endpoint.Port, serverId,
+            BinaryPrimitives.ReadUInt32LittleEndian(bytes),
+            BinaryPrimitives.ReadUInt32LittleEndian(bytes[4..]),
+            BinaryPrimitives.ReadUInt32LittleEndian(bytes[8..]),
+            BinaryPrimitives.ReadUInt32LittleEndian(bytes[12..]));
     }
 
     /// <summary>
