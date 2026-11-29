@@ -21,44 +21,8 @@ public class ItemCraftAction
     /// <param name="player">The player.</param>
     /// <param name="mixTypeId">The mix type identifier.</param>
     /// <param name="socketSlot">The socket slot.</param>
-    public async ValueTask MixItemsAsync(Player player, byte mixTypeId, byte socketSlot)
-    {
-        var npcStats = player.OpenedNpc?.Definition;
-
-        var crafting = npcStats?.ItemCraftings.FirstOrDefault(c => c.Number == mixTypeId);
-        if (crafting is null)
-        {
-            await player.InvokeViewPlugInAsync<IShowItemCraftingResultPlugIn>(p => p.ShowResultAsync(CraftingResult.IncorrectMixItems, null)).ConfigureAwait(false);
-            return;
-        }
-
-        var craftingHandler = this.GetCraftingHandler(crafting);
-
-        (CraftingResult, Item?) result;
-        try
-        {
-            result = await craftingHandler.DoMixAsync(player, socketSlot).ConfigureAwait(false);
-        }
-        catch
-        {
-            result = (CraftingResult.LackingMixItems, null);
-        }
-
-        var itemList = player.TemporaryStorage?.Items.ToList() ?? new List<Item>();
-        await player.InvokeViewPlugInAsync<IShowItemCraftingResultPlugIn>(p => p.ShowResultAsync(result.Item1, itemList.Count > 1 ? null : result.Item2)).ConfigureAwait(false);
-        if (npcStats!.NpcWindow != NpcWindow.CombineLuckyItem)
-        {
-            // The lucky item dialog gets its result item with the crafting result. The item list would put the
-            // items into the chaos machine dialog of the client instead.
-            await player.InvokeViewPlugInAsync<IShowMerchantStoreItemListPlugIn>(
-                p => p.ShowMerchantStoreItemListAsync(
-                    itemList,
-                    npcStats.NpcWindow == NpcWindow.PetTrainer && result.Item1 != CraftingResult.Success ? StoreKind.ResurrectionFailed : StoreKind.ChaosMachine))
-                .ConfigureAwait(false);
-        }
-
-        await this.ShowCraftingPreviewAsync(player).ConfigureAwait(false);
-    }
+    public ValueTask MixItemsAsync(Player player, byte mixTypeId, byte socketSlot)
+        => player.RunPersistenceExclusiveAsync(() => this.MixItemsCoreAsync(player, mixTypeId, socketSlot));
 
     /// <summary>
     /// Finds the relevant <see cref="ItemCrafting"/> by testing the mix items against every crafting's item requirements.
@@ -67,20 +31,10 @@ public class ItemCraftAction
     /// <returns>The relevant <see cref="ItemCrafting"/>.</returns>
     public ItemCrafting? FindAppropriateCraftingByItems(Player player)
     {
-        if (player.OpenedNpc?.Definition is { } npc)
-        {
-            // Wing crafting is similar but has one extra requirement (chaos weapon) than
-            // chaos weapon crafting, so we set a descending order so it gets checked first
-            foreach (var itemCrafting in npc.ItemCraftings.OrderByDescending(c => c.Number))
-            {
-                if (this.GetCraftingHandler(itemCrafting).TryGetRequiredItems(player, out _, out _) is null)
-                {
-                    return itemCrafting;
-                }
-            }
-        }
-
-        return null;
+        // Wing crafting has one more requirement than chaos weapon crafting, so check it first.
+        return player.OpenedNpc?.Definition.ItemCraftings
+            .OrderByDescending(c => c.Number)
+            .FirstOrDefault(c => this.MatchesItems(player, c));
     }
 
     /// <summary>
@@ -105,6 +59,80 @@ public class ItemCraftAction
 
         await previewPlugIn.ShowCraftingPreviewAsync(null, 0, 0).ConfigureAwait(false);
     }
+
+    private async ValueTask MixItemsCoreAsync(Player player, byte mixTypeId, byte socketSlot)
+    {
+        if (player.PlayerState.CurrentState != PlayerState.NpcDialogOpened)
+        {
+            return;
+        }
+
+        var npcStats = player.OpenedNpc?.Definition;
+
+        var craftings = npcStats?.ItemCraftings.Where(c => c.Number == mixTypeId).ToList();
+        if (craftings is not { Count: > 0 })
+        {
+            await player.InvokeViewPlugInAsync<IShowItemCraftingResultPlugIn>(p => p.ShowResultAsync(CraftingResult.IncorrectMixItems, null)).ConfigureAwait(false);
+            return;
+        }
+
+        var crafting = craftings[0];
+        if (craftings.Count > 1)
+        {
+            // Some recipes share a request number. When no variant matches, keep
+            // the first handler's original validation result.
+            crafting = craftings.FirstOrDefault(c => this.MatchesItems(player, c)) ?? crafting;
+        }
+
+        var craftingHandler = this.GetCraftingHandler(crafting);
+
+        (CraftingResult, Item?) result;
+        try
+        {
+            result = await craftingHandler.DoMixAsync(player, socketSlot).ConfigureAwait(false);
+        }
+        catch
+        {
+            result = (CraftingResult.LackingMixItems, null);
+        }
+
+        try
+        {
+            if (!await player.SaveProgressAsync().ConfigureAwait(false))
+            {
+                throw new InvalidOperationException("The crafting outcome was not saved.");
+            }
+        }
+        catch (Exception exception)
+        {
+            // A failed acknowledgement of the commit may be ambiguous. Keep the same
+            // outcome for the ordinary disconnect save instead of restoring ingredients
+            // and allowing another roll. Teardown stays inside the persistence gate so
+            // queued actions cannot use an unconfirmed result. Reconnect loads the actual
+            // durable state. This also covers a failed roll which consumed materials.
+            player.Logger.LogError(exception, "Couldn't confirm saving the crafting outcome for player {player}; disconnecting.", player);
+            await player.DisconnectAsync().ConfigureAwait(false);
+            return;
+        }
+
+        var itemList = player.TemporaryStorage?.Items.ToList() ?? new List<Item>();
+        await player.InvokeViewPlugInAsync<IShowItemCraftingResultPlugIn>(p => p.ShowResultAsync(result.Item1, itemList.Count > 1 ? null : result.Item2)).ConfigureAwait(false);
+        if (npcStats!.NpcWindow != NpcWindow.CombineLuckyItem)
+        {
+            // The lucky item dialog gets its result item with the crafting result. The item list would put the
+            // items into the chaos machine dialog of the client instead.
+            await player.InvokeViewPlugInAsync<IShowMerchantStoreItemListPlugIn>(
+                p => p.ShowMerchantStoreItemListAsync(
+                    itemList,
+                    npcStats.NpcWindow == NpcWindow.PetTrainer && result.Item1 != CraftingResult.Success ? StoreKind.ResurrectionFailed : StoreKind.ChaosMachine))
+                .ConfigureAwait(false);
+        }
+
+        await this.ShowCraftingPreviewAsync(player).ConfigureAwait(false);
+    }
+
+    private bool MatchesItems(Player player, ItemCrafting crafting)
+        => this.GetCraftingHandler(crafting).TryGetRequiredItems(player, out _, out _) is null;
 
     private IItemCraftingHandler GetCraftingHandler(ItemCrafting crafting)
     {

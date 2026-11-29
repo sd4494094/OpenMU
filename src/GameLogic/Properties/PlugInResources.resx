@@ -1862,4 +1862,7 @@
   <data name="CreatorGoddessNpc_Description" xml:space="preserve"><value>Provides a greeting from the decorative creator goddess without leaving a conversation open.</value></data>
   <data name="AriaChat_Name" xml:space="preserve"><value>Aria private AI conversation</value></data>
   <data name="AriaChat_Description" xml:space="preserve"><value>Chats privately with Aria using shared aliases and character-isolated memory. Requires host configuration.</value></data>
+  <data name="SocketWeaponCraftingFeaturePlugIn_Name" xml:space="preserve"><value>Socket weapon crafting</value></data>
+  <data name="SocketWeaponCraftingFeaturePlugIn_Description" xml:space="preserve"><value>Provides the value of mounted seed spheres for the level 400 socket weapon recipes.</value></data>
+  <data name="SocketWeaponCraftingConfiguration_MountedSeedSphereValues_Name" xml:space="preserve"><value>Mounted seed sphere values by tier (1–5)</value></data>
 </root>

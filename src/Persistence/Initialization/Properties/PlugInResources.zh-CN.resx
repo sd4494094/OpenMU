@@ -459,4 +459,30 @@
   </data>
   <data name="AddCreatorGoddessNpc_Name" xml:space="preserve"><value>添加创世神·艾莉雅</value></data>
   <data name="AddCreatorGoddessNpc_Description" xml:space="preserve"><value>在勇者大陆（147,133）诺亚附近添加创世神，保留已有位置和设置。</value></data>
+  <data name="SetMuExSeedSpherePrices_Name" xml:space="preserve"><value>MuEx 种子球价格</value></data>
+  <data name="SetMuExSeedSpherePrices_Description" xml:space="preserve"><value>将种子球 (12,100–129) 的固定价格设为 MuEx 客户端目录中的价格。用于采用该目录的服务器。</value></data>
+  <data name="AddMuExElementalTalismans_Name" xml:space="preserve">
+    <value>MuEx 元素升级符咒</value>
+  </data>
+  <data name="AddMuExElementalTalismans_Description" xml:space="preserve">
+    <value>在库存目录中添加两种元素升级符咒，保留已有定义。元素升级需要另行配置。</value>
+  </data>
+  <data name="AddMuExBattlefieldSpoils_Name" xml:space="preserve">
+    <value>MuEx 战场战利品</value>
+  </data>
+  <data name="AddMuExBattlefieldSpoils_Description" xml:space="preserve">
+    <value>添加战场战利品的物品定义，并保留已有定义。</value>
+  </data>
+  <data name="AddMuExWingTalismans_Name" xml:space="preserve">
+    <value>MuEx 翅膀和披风合成符咒</value>
+  </data>
+  <data name="AddMuExWingTalismans_Description" xml:space="preserve">
+    <value>添加十种 MuEx 翅膀和披风合成符咒的库存物品定义，保留已有定义。合成配方单独配置。</value>
+  </data>
+  <data name="AddMuExDarkLightningPendant_Name" xml:space="preserve">
+    <value>MuEx 黑暗雷之项链</value>
+  </data>
+  <data name="AddMuExDarkLightningPendant_Description" xml:space="preserve">
+    <value>新增独立的雷之项链(黑暗)物品定义，沿用普通雷之项链的基础装备属性。商城商品与套装另行配置。</value>
+  </data>
 </root>

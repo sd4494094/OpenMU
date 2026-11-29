@@ -1819,7 +1819,7 @@
     <value>创造宝石</value>
   </data>
   <data name="ScrollOfEmperorRingOfHonor" xml:space="preserve">
-    <value>帝王之书;荣誉戒指</value>
+    <value>帝王之书;荣誉之戒</value>
   </data>
   <data name="BrokenSwordDarkStone" xml:space="preserve">
     <value>断魂之剑;暗黑之石</value>
@@ -1918,13 +1918,13 @@
     <value>烟花</value>
   </data>
   <data name="FlameOfDeathBeamKnight" xml:space="preserve">
-    <value>天魔菲尼斯的火种</value>
+    <value>炽炎魔的火种</value>
   </data>
   <data name="HornOfHellMaine" xml:space="preserve">
-    <value>炽炎魔的角</value>
+    <value>丛林召唤者的角</value>
   </data>
   <data name="FeatherOfDarkPhoenix" xml:space="preserve">
-    <value>丛林召唤者的羽毛</value>
+    <value>天魔菲尼斯的羽毛</value>
   </data>
   <data name="EyeOfAbyssal" xml:space="preserve">
     <value>深渊之眼</value>
@@ -2315,5 +2315,122 @@
   </data>
   <data name="TalismanOfChaosAssembly" xml:space="preserve">
     <value>混沌合成符咒</value>
+  </data>
+  <data name="MuExSkeletonKingBone" xml:space="preserve">
+    <value>骷髅王骨头</value>
+  </data>
+  <data name="MuExForestSummonerHide" xml:space="preserve">
+    <value>丛林召唤者的皮</value>
+  </data>
+  <data name="MuExDarkPhoenixSpark" xml:space="preserve">
+    <value>天魔菲尼斯的火花</value>
+  </data>
+  <data name="MuExHellMaineSoul" xml:space="preserve">
+    <value>炽炎魔的灵魂</value>
+  </data>
+  <data name="MuExIceWalkerMane" xml:space="preserve">
+    <value>冰之魔犬的鬃毛</value>
+  </data>
+  <data name="MuExMammothFur" xml:space="preserve">
+    <value>猛犸的毛片</value>
+  </data>
+  <data name="MuExGiantIce" xml:space="preserve">
+    <value>巨人的冰块</value>
+  </data>
+  <data name="MuExSpiderVenom" xml:space="preserve">
+    <value>魔蛛的猛毒</value>
+  </data>
+  <data name="MuExIronKnightHeart" xml:space="preserve">
+    <value>铁轮战士的心脏</value>
+  </data>
+  <data name="MuExDarkMammothHorn" xml:space="preserve">
+    <value>黑暗魔象的角</value>
+  </data>
+  <data name="MuExDarkGiantAxe" xml:space="preserve">
+    <value>黑暗巨人的斧头</value>
+  </data>
+  <data name="MuExDarkSpiderBlood" xml:space="preserve">
+    <value>黑暗魔蛛的血</value>
+  </data>
+  <data name="MuExDarkIronKnightSword" xml:space="preserve">
+    <value>黑暗钢铁骑士的剑</value>
+  </data>
+  <data name="MuExGaleSwordNote" xml:space="preserve">
+    <value>疾风之剑合成纸条</value>
+  </data>
+  <data name="MuExWhirlwindSwordNote" xml:space="preserve">
+    <value>旋风之剑合成纸条</value>
+  </data>
+  <data name="MuExIceCrystalSwordNote" xml:space="preserve">
+    <value>冰晶之剑合成纸条</value>
+  </data>
+  <data name="MuExLavaSpearNote" xml:space="preserve">
+    <value>熔岩之矛合成纸条</value>
+  </data>
+  <data name="MuExDoomHammerNote" xml:space="preserve">
+    <value>灭世之锤合成纸条</value>
+  </data>
+  <data name="MuExArchangelBowNote" xml:space="preserve">
+    <value>圣天使之弓合成纸条</value>
+  </data>
+  <data name="MuExDemonCrossbowNote" xml:space="preserve">
+    <value>恶魔之弩合成纸条</value>
+  </data>
+  <data name="MuExReincarnationStaffNote" xml:space="preserve">
+    <value>轮回之杖合成纸条</value>
+  </data>
+  <data name="MuExResentmentStaffNote" xml:space="preserve">
+    <value>怨恨之杖合成纸条</value>
+  </data>
+  <data name="MuExAsuraSwordNote" xml:space="preserve">
+    <value>阿修罗之剑合成纸条</value>
+  </data>
+  <data name="MuExThunderScepterNote" xml:space="preserve">
+    <value>巨电权杖合成纸条</value>
+  </data>
+  <data name="MuExHolySpiritStaffNote" xml:space="preserve">
+    <value>圣灵之杖合成纸条</value>
+  </data>
+  <data name="MuExElementalTalismanOfLuck" xml:space="preserve">
+    <value>属性 幸运符咒</value>
+  </data>
+  <data name="MuExElementalTalismanOfChaosAssembly" xml:space="preserve">
+    <value>属性 混沌合成符咒</value>
+  </data>
+  <data name="MuExBattlefieldSpoils" xml:space="preserve">
+    <value>战场战利品</value>
+  </data>
+  <data name="MuExTalismanOfWingsOfSatan" xml:space="preserve">
+    <value>恶魔之翼合成符咒</value>
+  </data>
+  <data name="MuExTalismanOfWingsOfHeaven" xml:space="preserve">
+    <value>天使之翼合成符咒</value>
+  </data>
+  <data name="MuExTalismanOfWingsOfElf" xml:space="preserve">
+    <value>精灵之翼合成符咒</value>
+  </data>
+  <data name="MuExTalismanOfWingOfCurse" xml:space="preserve">
+    <value>灾难之翼合成符咒</value>
+  </data>
+  <data name="MuExTalismanOfCapeOfEmperor" xml:space="preserve">
+    <value>王者披风合成符咒</value>
+  </data>
+  <data name="MuExTalismanOfWingsOfDragon" xml:space="preserve">
+    <value>飞龙之翼合成符咒</value>
+  </data>
+  <data name="MuExTalismanOfWingsOfSoul" xml:space="preserve">
+    <value>魔魂之翼合成符咒</value>
+  </data>
+  <data name="MuExTalismanOfWingsOfSpirits" xml:space="preserve">
+    <value>圣灵之翼合成符咒</value>
+  </data>
+  <data name="MuExTalismanOfWingOfDespair" xml:space="preserve">
+    <value>绝望之翼合成符咒</value>
+  </data>
+  <data name="MuExTalismanOfWingsOfDarkness" xml:space="preserve">
+    <value>暗黑之翼合成符咒</value>
+  </data>
+  <data name="MuExDarkLightningPendant" xml:space="preserve">
+    <value>雷之项链(黑暗)</value>
   </data>
 </root>

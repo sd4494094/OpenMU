@@ -1782,4 +1782,7 @@
   <data name="CreatorGoddessNpc_Description" xml:space="preserve"><value>提供创世神的问候，不占用玩家对话状态。</value></data>
   <data name="AriaChat_Name" xml:space="preserve"><value>艾莉雅私人AI对话</value></data>
   <data name="AriaChat_Description" xml:space="preserve"><value>使用四个命令别名与艾莉雅私聊，按角色隔离记忆；需要配置服务端模型连接。</value></data>
+  <data name="SocketWeaponCraftingFeaturePlugIn_Name" xml:space="preserve"><value>镶嵌武器合成</value></data>
+  <data name="SocketWeaponCraftingFeaturePlugIn_Description" xml:space="preserve"><value>为 400 级镶嵌武器合成提供已镶嵌种子球的估值。</value></data>
+  <data name="SocketWeaponCraftingConfiguration_MountedSeedSphereValues_Name" xml:space="preserve"><value>已镶嵌种子球的分阶估值（1–5 阶）</value></data>
 </root>

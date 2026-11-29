@@ -1076,5 +1076,94 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
                 return ResourceManager.GetString("AddCreatorGoddessNpc_Description", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Sets fixed prices for seed spheres (12,100–129) to the MuEx client catalog values. Select for a realm using that catalog..
+        /// </summary>
+        public static string SetMuExSeedSpherePrices_Description {
+            get {
+                return ResourceManager.GetString("SetMuExSeedSpherePrices_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to MuEx seed sphere prices.
+        /// </summary>
+        public static string SetMuExSeedSpherePrices_Name {
+            get {
+                return ResourceManager.GetString("SetMuExSeedSpherePrices_Name", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to MuEx elemental upgrade talismans.
+        /// </summary>
+        public static string AddMuExElementalTalismans_Name {
+            get {
+                return ResourceManager.GetString("AddMuExElementalTalismans_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Adds the two elemental upgrade talismans to the inventory catalog. Existing definitions are preserved. Elemental upgrades are configured separately..
+        /// </summary>
+        public static string AddMuExElementalTalismans_Description {
+            get {
+                return ResourceManager.GetString("AddMuExElementalTalismans_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to MuEx Battlefield Spoils.
+        /// </summary>
+        public static string AddMuExBattlefieldSpoils_Name {
+            get {
+                return ResourceManager.GetString("AddMuExBattlefieldSpoils_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Adds the Battlefield Spoils item definition. Existing definitions are preserved..
+        /// </summary>
+        public static string AddMuExBattlefieldSpoils_Description {
+            get {
+                return ResourceManager.GetString("AddMuExBattlefieldSpoils_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to MuEx wing and cape talismans.
+        /// </summary>
+        public static string AddMuExWingTalismans_Name {
+            get {
+                return ResourceManager.GetString("AddMuExWingTalismans_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Adds ten inventory item definitions for the MuEx wing and cape talismans. Existing definitions are preserved. Crafting recipes are configured separately..
+        /// </summary>
+        public static string AddMuExWingTalismans_Description {
+            get {
+                return ResourceManager.GetString("AddMuExWingTalismans_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to MuEx dark lightning pendant.
+        /// </summary>
+        public static string AddMuExDarkLightningPendant_Name {
+            get {
+                return ResourceManager.GetString("AddMuExDarkLightningPendant_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Adds the dark lightning pendant as a separate item, using the ordinary pendant’s base equipment properties. Shop and set entries are configured separately..
+        /// </summary>
+        public static string AddMuExDarkLightningPendant_Description {
+            get {
+                return ResourceManager.GetString("AddMuExDarkLightningPendant_Description", resourceCulture);
+            }
+        }
+
     }
 }
