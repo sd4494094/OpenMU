@@ -5,6 +5,7 @@
 namespace MUnique.OpenMU.Tests;
 
 using MUnique.OpenMU.GameLogic;
+using MUnique.OpenMU.GameLogic.PlayerActions.MuHelper;
 using MUnique.OpenMU.GameServer.RemoteView.MuHelper;
 
 /// <summary>
@@ -47,6 +48,23 @@ public class MuHelperSettingsInitializationPlugInTest
         await this._plugIn.PlayerStateChangedAsync(player, PlayerState.CharacterSelection, PlayerState.EnteredWorld).ConfigureAwait(false);
 
         Assert.That(player.MuHelperSettings?.BasicSkillId, Is.EqualTo(FireBurst));
+    }
+
+    /// <summary>
+    /// Keeps client-local settings in reserved Mu Helper bytes when the server stores the raw packet.
+    /// </summary>
+    [Test]
+    public async ValueTask SaveActionKeepsClientLocalReservedBitsInCharacterConfigurationAsync()
+    {
+        var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var data = CreateBlob(TwistingSlash);
+        data[33] = 0x0F;
+
+        await new UpdateMuHelperConfigurationAction()
+            .SaveDataAsync(player, data)
+            .ConfigureAwait(false);
+
+        Assert.That(player.SelectedCharacter!.MuHelperConfiguration, Is.EqualTo(data));
     }
 
     /// <summary>
