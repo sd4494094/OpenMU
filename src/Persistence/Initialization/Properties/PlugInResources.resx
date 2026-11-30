@@ -450,4 +450,10 @@
   </data>
   <data name="FixMasterResistanceRanksPlugIn_Name" xml:space="preserve"><value>Align Season 6 master skill tree rules</value></data>
   <data name="FixMasterResistanceRanksPlugIn_Description" xml:space="preserve"><value>Corrects shared resistance ranks, summon, scepter and fist prerequisites, and caps equipped weapon mastery at level 10.</value></data>
+  <data name="AddMartialEmperorEonNpc_Name" xml:space="preserve">
+    <value>Add Martial Emperor Eon</value>
+  </data>
+  <data name="AddMartialEmperorEonNpc_Description" xml:space="preserve">
+    <value>Adds Eon to Lorencia at (145,139).</value>
+  </data>
 </root>

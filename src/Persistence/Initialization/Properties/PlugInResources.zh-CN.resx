@@ -467,4 +467,10 @@
   </data>
   <data name="FixMasterResistanceRanksPlugIn_Name" xml:space="preserve"><value>修正第六季大师技能树加点条件</value></data>
   <data name="FixMasterResistanceRanksPlugIn_Description" xml:space="preserve"><value>修正雷抗、冰抗阶数以及召唤兽、权杖和拳术的前置条件，将装备武器精通上限修正为 10 级。</value></data>
+  <data name="AddMartialEmperorEonNpc_Name" xml:space="preserve">
+    <value>添加斗帝·古元</value>
+  </data>
+  <data name="AddMartialEmperorEonNpc_Description" xml:space="preserve">
+    <value>在勇者大陆（145,139）放置斗帝·古元。</value>
+  </data>
 </root>

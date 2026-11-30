@@ -54,6 +54,7 @@ public class DataInitialization : DataInitializationBase
     {
         LevelingWarpInitialization.EnsureConfiguration(this.Context, this.GameConfiguration);
         CreatorGoddessInitialization.EnsureConfiguration(this.Context, this.GameConfiguration);
+        EonInitialization.EnsureConfiguration(this.Context, this.GameConfiguration);
     }
 
     /// <inheritdoc />
