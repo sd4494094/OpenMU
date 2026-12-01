@@ -68,6 +68,7 @@ internal sealed class BasicModelConverter
             CastleSiegeData value => this.Convert(value),
             CastleSiegeGuild value => this.Convert(value),
             CastleSiegeGuildRegistration value => this.Convert(value),
+            CastleSiegeGuildScoreAward value => this.Convert(value),
             CastleSiegeNpcDefinition value => this.Convert(value),
             CastleSiegeNpcState value => this.Convert(value),
             CastleSiegePendingReward value => this.Convert(value),
@@ -642,6 +643,7 @@ internal sealed class BasicModelConverter
         target.TaxHunt = source.TaxHunt;
         target.IsHuntZoneEnabled = source.IsHuntZoneEnabled;
         target.TributeMoney = source.TributeMoney;
+        target.ParticipationCheckpoint = source.ParticipationCheckpoint;
         if (source.NpcStates is { } npcStatesItems)
         {
             foreach (var item in npcStatesItems)
@@ -696,6 +698,22 @@ internal sealed class BasicModelConverter
         return target;
     }
 
+    private BasicModel.CastleSiegeGuildScoreAward Convert(CastleSiegeGuildScoreAward source)
+    {
+        if (this._converted.TryGetValue(source, out var converted))
+        {
+            return (BasicModel.CastleSiegeGuildScoreAward)converted;
+        }
+
+        var target = new BasicModel.CastleSiegeGuildScoreAward();
+        this._converted.Add(source, target);
+        target.Id = source.Id;
+        target.GuildId = source.GuildId;
+        target.BattleStartUtc = source.BattleStartUtc;
+        target.Score = source.Score;
+        return target;
+    }
+
     private BasicModel.CastleSiegeNpcDefinition Convert(CastleSiegeNpcDefinition source)
     {
         if (this._converted.TryGetValue(source, out var converted))
@@ -747,6 +765,8 @@ internal sealed class BasicModelConverter
         target.Id = source.Id;
         target.CharacterId = source.CharacterId;
         target.ItemDefinitionId = source.ItemDefinitionId;
+        target.BattleStartUtc = source.BattleStartUtc;
+        target.IsDelivered = source.IsDelivered;
         return target;
     }
 
