@@ -45,6 +45,9 @@ internal class ChineseMonsterNamesTests
         {
             Assert.That(configuration.Monsters.Single(monster => monster.Number == 49).Designation.GetTranslation(Chinese, false), Is.EqualTo("海魔希特拉"));
             Assert.That(configuration.Monsters.Single(monster => monster.Number == 535).Designation.GetTranslation(Chinese, false), Is.EqualTo("生魂剑士"));
+            Assert.That(configuration.Monsters.Single(monster => monster.Number == 58).Designation.GetTranslation(Chinese, false), Is.EqualTo("破坏骑士"));
+            Assert.That(configuration.Monsters.Single(monster => monster.Number == 77).Designation.GetTranslation(Chinese, false), Is.EqualTo("天魔菲尼斯"));
+            Assert.That(configuration.Monsters.Single(monster => monster.Number == 275).Designation.GetTranslation(Chinese, false), Is.EqualTo("魔王昆顿"));
             var gate = configuration.Monsters.Single(monster => monster.Number == 152).Designation.GetTranslation(Chinese, false)!;
             Assert.That(string.Format(gate, "测试角色"), Is.EqualTo("测试角色的卡利玛1入口"));
         }
