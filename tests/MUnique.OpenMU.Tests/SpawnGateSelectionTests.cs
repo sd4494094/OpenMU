@@ -5,10 +5,12 @@
 namespace MUnique.OpenMU.Tests;
 
 using System.Runtime.InteropServices;
+using Moq;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.PlugIns;
+using MUnique.OpenMU.GameLogic.Views.World;
 using MUnique.OpenMU.Pathfinding;
 using MonsterAttribute = MUnique.OpenMU.Persistence.BasicModel.MonsterAttribute;
 using MonsterDefinition = MUnique.OpenMU.Persistence.BasicModel.MonsterDefinition;
@@ -104,6 +106,42 @@ public class SpawnGateSelectionTests
         // The player is changing the map again, so it's not on a map yet.
         Assert.That(player.CurrentMap, Is.Null);
         Assert.That(player.PlayerState.CurrentState, Is.EqualTo(PlayerState.ChangingMap));
+    }
+
+    /// <summary>
+    /// Tests that the respawn packet and the player use a walkable destination even if the
+    /// initial gate coordinate is blocked. The upper bound is included only in the fallback search.
+    /// </summary>
+    /// <param name="allGateTilesBlocked">Whether to close the whole gate and require the map fallback.</param>
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task RespawnReportsWalkablePositionAsync(bool allGateTilesBlocked)
+    {
+        var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        await player.ClientReadyAfterMapChangeAsync().ConfigureAwait(false);
+        var map = player.CurrentMap!;
+        var gate = CreateGate(player, x: 10, y: 20);
+        gate.X2 = 11;
+        map.Terrain.ApplyTerrainAttribute(10, 20, TerrainAttributeType.Blocked, true);
+        map.Terrain.ApplyTerrainAttribute(0, 0, TerrainAttributeType.Blocked, true);
+        if (allGateTilesBlocked)
+        {
+            map.Terrain.ApplyTerrainAttribute(11, 20, TerrainAttributeType.Blocked, true);
+        }
+
+        Point? sentPosition = null;
+        var respawn = Mock.Get(player.ViewPlugIns.GetPlugIn<IRespawnAfterDeathPlugIn>()!);
+        respawn.Setup(plugin => plugin.RespawnAsync())
+            .Callback(() => sentPosition = player.Position)
+            .Returns(ValueTask.CompletedTask);
+        Assert.That(await player.PlayerState.TryAdvanceToAsync(PlayerState.Dead).ConfigureAwait(false), Is.True);
+
+        await player.RespawnAtAsync(gate).ConfigureAwait(false);
+
+        Assert.That(player.IsAlive, Is.True);
+        Assert.That(sentPosition, Is.EqualTo(player.Position));
+        Assert.That(player.Position, Is.EqualTo(allGateTilesBlocked ? new Point(0, 1) : new Point(11, 20)));
+        Assert.That(map.Terrain.WalkMap[player.Position.X, player.Position.Y], Is.True);
     }
 
     private static MonsterDefinition CreateMonsterDefinition()
