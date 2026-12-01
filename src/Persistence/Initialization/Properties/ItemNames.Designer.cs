@@ -5734,5 +5734,104 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
                 return ResourceManager.GetString("MuExWornHorseshoe", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Divine Beast Seal.
+        /// </summary>
+        public static string MuExDivineBeastSeal {
+            get {
+                return ResourceManager.GetString("MuExDivineBeastSeal", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Dragon Soul Seal.
+        /// </summary>
+        public static string MuExDragonSoulSeal {
+            get {
+                return ResourceManager.GetString("MuExDragonSoulSeal", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Fifth Wing Relic.
+        /// </summary>
+        public static string MuExFifthWingRelic {
+            get {
+                return ResourceManager.GetString("MuExFifthWingRelic", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Fourth Wing Relic.
+        /// </summary>
+        public static string MuExFourthWingRelic {
+            get {
+                return ResourceManager.GetString("MuExFourthWingRelic", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Garuda Flame.
+        /// </summary>
+        public static string MuExGarudaFlame {
+            get {
+                return ResourceManager.GetString("MuExGarudaFlame", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Golden Emblem.
+        /// </summary>
+        public static string MuExGoldenEmblem {
+            get {
+                return ResourceManager.GetString("MuExGoldenEmblem", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Phantom Steed Seal.
+        /// </summary>
+        public static string MuExPhantomSteedSeal {
+            get {
+                return ResourceManager.GetString("MuExPhantomSteedSeal", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Pure Wing Core Design (Type 1).
+        /// </summary>
+        public static string MuExPureWingCoreDesign {
+            get {
+                return ResourceManager.GetString("MuExPureWingCoreDesign", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Scarlet Flame Emblem.
+        /// </summary>
+        public static string MuExScarletFlameEmblem {
+            get {
+                return ResourceManager.GetString("MuExScarletFlameEmblem", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Uriel Feather.
+        /// </summary>
+        public static string MuExUrielFeather {
+            get {
+                return ResourceManager.GetString("MuExUrielFeather", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Valiant Lion Seal.
+        /// </summary>
+        public static string MuExValiantLionSeal {
+            get {
+                return ResourceManager.GetString("MuExValiantLionSeal", resourceCulture);
+            }
+        }
     }
 }

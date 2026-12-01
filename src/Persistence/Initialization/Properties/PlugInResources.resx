@@ -514,4 +514,10 @@
   <data name="AddMuExLesnarDialogue_Description" xml:space="preserve">
     <value>Adds Lesnar at the three MuEx minimap markers and opens his local dialogue. Arka War actions require separate support.</value>
   </data>
+  <data name="AddMuExFactoryMaterials_Name" xml:space="preserve">
+    <value>MuEx Factory Materials</value>
+  </data>
+  <data name="AddMuExFactoryMaterials_Description" xml:space="preserve">
+    <value>Adds 11 MuEx factory material definitions. Preserves existing definitions and leaves recipes and drops unchanged.</value>
+  </data>
 </root>

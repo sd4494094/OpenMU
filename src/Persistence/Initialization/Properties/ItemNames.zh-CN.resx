@@ -2523,4 +2523,37 @@
   <data name="MuExWornHorseshoe" xml:space="preserve">
     <value>破旧铁蹄</value>
   </data>
+  <data name="MuExGarudaFlame" xml:space="preserve">
+    <value>加鲁达之火种</value>
+  </data>
+  <data name="MuExGoldenEmblem" xml:space="preserve">
+    <value>黄金文章</value>
+  </data>
+  <data name="MuExUrielFeather" xml:space="preserve">
+    <value>乌列尔之羽</value>
+  </data>
+  <data name="MuExPureWingCoreDesign" xml:space="preserve">
+    <value>纯翼核心设计(1型)</value>
+  </data>
+  <data name="MuExFourthWingRelic" xml:space="preserve">
+    <value>4代翅膀圣物</value>
+  </data>
+  <data name="MuExFifthWingRelic" xml:space="preserve">
+    <value>5代翅膀圣物</value>
+  </data>
+  <data name="MuExPhantomSteedSeal" xml:space="preserve">
+    <value>幽灵战马印章</value>
+  </data>
+  <data name="MuExDragonSoulSeal" xml:space="preserve">
+    <value>龙魂之印</value>
+  </data>
+  <data name="MuExValiantLionSeal" xml:space="preserve">
+    <value>勇猛的狮子印章</value>
+  </data>
+  <data name="MuExScarletFlameEmblem" xml:space="preserve">
+    <value>赤火徽章</value>
+  </data>
+  <data name="MuExDivineBeastSeal" xml:space="preserve">
+    <value>神兽印章</value>
+  </data>
 </root>

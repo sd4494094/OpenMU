@@ -1289,5 +1289,23 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
                 return ResourceManager.GetString("AddMuExLesnarDialogue_Description", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Adds 11 MuEx factory material definitions. Preserves existing definitions and leaves recipes and drops unchanged..
+        /// </summary>
+        public static string AddMuExFactoryMaterials_Description {
+            get {
+                return ResourceManager.GetString("AddMuExFactoryMaterials_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to MuEx Factory Materials.
+        /// </summary>
+        public static string AddMuExFactoryMaterials_Name {
+            get {
+                return ResourceManager.GetString("AddMuExFactoryMaterials_Name", resourceCulture);
+            }
+        }
     }
 }

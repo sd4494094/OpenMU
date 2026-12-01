@@ -2523,4 +2523,37 @@
   <data name="MuExWornHorseshoe" xml:space="preserve">
     <value>Worn Horseshoe</value>
   </data>
+  <data name="MuExGarudaFlame" xml:space="preserve">
+    <value>Garuda Flame</value>
+  </data>
+  <data name="MuExGoldenEmblem" xml:space="preserve">
+    <value>Golden Emblem</value>
+  </data>
+  <data name="MuExUrielFeather" xml:space="preserve">
+    <value>Uriel Feather</value>
+  </data>
+  <data name="MuExPureWingCoreDesign" xml:space="preserve">
+    <value>Pure Wing Core Design (Type 1)</value>
+  </data>
+  <data name="MuExFourthWingRelic" xml:space="preserve">
+    <value>Fourth Wing Relic</value>
+  </data>
+  <data name="MuExFifthWingRelic" xml:space="preserve">
+    <value>Fifth Wing Relic</value>
+  </data>
+  <data name="MuExPhantomSteedSeal" xml:space="preserve">
+    <value>Phantom Steed Seal</value>
+  </data>
+  <data name="MuExDragonSoulSeal" xml:space="preserve">
+    <value>Dragon Soul Seal</value>
+  </data>
+  <data name="MuExValiantLionSeal" xml:space="preserve">
+    <value>Valiant Lion Seal</value>
+  </data>
+  <data name="MuExScarletFlameEmblem" xml:space="preserve">
+    <value>Scarlet Flame Emblem</value>
+  </data>
+  <data name="MuExDivineBeastSeal" xml:space="preserve">
+    <value>Divine Beast Seal</value>
+  </data>
 </root>
