@@ -214,6 +214,14 @@ internal sealed class PlayerMapTransitions
     {
         var player = this._player;
         var isRespawnOnSameMap = object.Equals(player.CurrentMap?.Definition, gate.Map);
+        var respawnPlugIn = player.ViewPlugIns.GetPlugIn<IRespawnAfterDeathPlugIn>();
+        var targetMap = await this.GetMapToEnterAsync(gate.Map ?? throw new InvalidOperationException("Respawn gate has no destination map.")).ConfigureAwait(false);
+        if (targetMap is null && respawnPlugIn is not null)
+        {
+            throw new InvalidOperationException("Current map not found.");
+        }
+
+        var landingPoint = GetRespawnPoint(gate, targetMap);
 
         if (!await this.TryRemoveFromCurrentMapAsync(isRespawnOnSameMap).ConfigureAwait(false))
         {
@@ -222,14 +230,14 @@ internal sealed class PlayerMapTransitions
 
         player.ThrowNotInitializedProperty(player.SelectedCharacter is null, nameof(player.SelectedCharacter));
         player.SelectedCharacter.ThrowNotInitializedProperty(player.SelectedCharacter.CurrentMap is null, nameof(player.SelectedCharacter.CurrentMap));
-        await this.PlaceAtGateAsync(gate).ConfigureAwait(false);
+        await this.PlaceAtGateAsync(gate, landingPoint).ConfigureAwait(false);
         player.ClearRespawnAfterDeathToken();
 
-        if (player.ViewPlugIns.GetPlugIn<IRespawnAfterDeathPlugIn>() is { } respawnPlugIn)
+        if (respawnPlugIn is not null)
         {
             // Older clients use a separate packet for the respawn, while newer don't.
             // It requires a slightly different logic.
-            player.CurrentMap = await this.GetMapToEnterAsync(player.SelectedCharacter!.CurrentMap!).ConfigureAwait(false) ?? throw new InvalidOperationException("Current map not found.");
+            player.CurrentMap = targetMap!;
             await respawnPlugIn.RespawnAsync().ConfigureAwait(false);
             await player.PlayerState.TryAdvanceToAsync(GameLogic.PlayerState.EnteredWorld).ConfigureAwait(false);
             player.IsAlive = true;
@@ -364,7 +372,8 @@ internal sealed class PlayerMapTransitions
     /// Places the player (and its summon) at the specified gate.
     /// </summary>
     /// <param name="gate">The gate.</param>
-    internal async ValueTask PlaceAtGateAsync(ExitGate gate)
+    /// <param name="respawnPoint">The walkable position already selected for a respawn, if applicable.</param>
+    internal async ValueTask PlaceAtGateAsync(ExitGate gate, Point? respawnPoint = null)
     {
         var player = this._player;
         if (player.SelectedCharacter is not { } character)
@@ -372,7 +381,7 @@ internal sealed class PlayerMapTransitions
             return;
         }
 
-        var landingPoint = gate.GetRandomPoint();
+        var landingPoint = respawnPoint ?? gate.GetRandomPoint();
         character.PositionX = landingPoint.X;
         character.PositionY = landingPoint.Y;
         character.CurrentMap = gate.Map;
@@ -454,6 +463,31 @@ internal sealed class PlayerMapTransitions
 
         player.Logger.LogWarning("Map {0} is not hosted by any available game server, warping player {1} to its home map {2}.", unavailableMap, player, homeMap);
         await this.WarpToAsync(homeGate).ConfigureAwait(false);
+    }
+
+    private static Point GetRespawnPoint(ExitGate gate, GameMap? map)
+    {
+        var point = gate.GetRandomPoint();
+        if (map is null || map.Terrain.WalkMap[point.X, point.Y])
+        {
+            return point;
+        }
+
+        var terrain = map.Terrain;
+        var fallback = terrain.GetWalkableCoordinate(gate) ?? terrain.GetWalkableCoordinate(map.SafeZoneSpawnGate);
+        if (fallback is { } walkable)
+        {
+            return walkable;
+        }
+
+        if (terrain.AnyWalkableCoordinate is { } cached && terrain.WalkMap[cached.X, cached.Y])
+        {
+            return cached;
+        }
+
+        // Runtime terrain changes can invalidate the cached coordinate.
+        return terrain.GetWalkableCoordinate(new Gate { X2 = byte.MaxValue, Y2 = byte.MaxValue })
+            ?? throw new InvalidOperationException($"Map {map.Definition} has no walkable respawn position.");
     }
 
     private async ValueTask<bool> TryRemoveFromCurrentMapAsync(bool willRespawnOnSameMap)
