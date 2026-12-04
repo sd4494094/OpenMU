@@ -28,7 +28,7 @@ public class TypeNameFactoryTest
     public void ItemCraftingHandlersAreCreated()
     {
         var handlerTypes = typeof(IItemCraftingHandler).Assembly.GetTypes()
-            .Where(type => type.IsClass && !type.IsAbstract && typeof(IItemCraftingHandler).IsAssignableFrom(type) && type.BaseType == typeof(SimpleItemCraftingHandler))
+            .Where(type => type.IsClass && !type.IsAbstract && typeof(IItemCraftingHandler).IsAssignableFrom(type) && type.IsSubclassOf(typeof(SimpleItemCraftingHandler)))
             .ToList();
         Assert.That(handlerTypes, Is.Not.Empty);
 
@@ -40,7 +40,7 @@ public class TypeNameFactoryTest
         }
 
         var otherTypes = typeof(IItemCraftingHandler).Assembly.GetTypes()
-            .Where(type => type.IsClass && !type.IsAbstract && typeof(IItemCraftingHandler).IsAssignableFrom(type) && type.BaseType != typeof(SimpleItemCraftingHandler) && type != typeof(SimpleItemCraftingHandler))
+            .Where(type => type.IsClass && !type.IsAbstract && typeof(IItemCraftingHandler).IsAssignableFrom(type) && !type.IsSubclassOf(typeof(SimpleItemCraftingHandler)) && type != typeof(SimpleItemCraftingHandler))
             .ToList();
         foreach (var type in otherTypes)
         {

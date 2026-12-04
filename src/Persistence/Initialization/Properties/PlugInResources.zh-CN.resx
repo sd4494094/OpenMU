@@ -502,10 +502,10 @@
     <value>添加战场战利品的物品定义，并保留已有定义。</value>
   </data>
   <data name="SetMuExLightSpherePrices_Name" xml:space="preserve">
-    <value>MuEx 光之石价格</value>
+    <value>MuEx 光之石价格与合成</value>
   </data>
   <data name="SetMuExLightSpherePrices_Description" xml:space="preserve">
-    <value>按 MuEx 客户端设置五阶未合成光之石 (12,70–74) 的固定价格。影响商人回收金额和合成材料估值。</value>
+    <value>设置荧之石 (12,60–65) 和光之石 (12,70–74) 的商人固定价格。合成 43 按两种材料的总估价计算成功率。</value>
   </data>
   <data name="SetMuExSeedSpherePrices_Name" xml:space="preserve">
     <value>MuEx 种子球价格</value>

@@ -13,7 +13,7 @@ using MUnique.OpenMU.GameLogic.Views.NPC;
 /// </summary>
 public class ItemCraftAction
 {
-    private readonly ConcurrentDictionary<ItemCrafting, IItemCraftingHandler> _craftingHandlerCache = new();
+    private readonly ConcurrentDictionary<(ItemCrafting Crafting, string? HandlerClassName), IItemCraftingHandler> _craftingHandlerCache = new();
 
     /// <summary>
     /// Mixes the items at the currently opened crafting NPC.
@@ -137,23 +137,25 @@ public class ItemCraftAction
     private IItemCraftingHandler GetCraftingHandler(ItemCrafting crafting)
     {
         // This action may be shared between players, e.g. by the message handlers, so the cache must be thread-safe.
-        return this._craftingHandlerCache.GetOrAdd(crafting, this.CreateCraftingHandler);
+        // A configuration update can select a new handler on an existing recipe.
+        return this._craftingHandlerCache.GetOrAdd((crafting, crafting.ItemCraftingHandlerClassName),
+            static key => CreateCraftingHandler(key.Crafting, key.HandlerClassName));
     }
 
-    private IItemCraftingHandler CreateCraftingHandler(ItemCrafting crafting)
+    private static IItemCraftingHandler CreateCraftingHandler(ItemCrafting crafting, string? handlerClassName)
     {
-        if (!string.IsNullOrWhiteSpace(crafting.ItemCraftingHandlerClassName))
+        if (!string.IsNullOrWhiteSpace(handlerClassName))
         {
-            if (ItemCraftingHandlerFactory.Create(crafting.ItemCraftingHandlerClassName, crafting.SimpleCraftingSettings) is { } handler)
+            if (ItemCraftingHandlerFactory.Create(handlerClassName, crafting.SimpleCraftingSettings) is { } handler)
             {
                 return handler;
             }
 
             // Not a handler of this assembly, e.g. an assembly qualified type name of another assembly.
-            var type = Type.GetType(crafting.ItemCraftingHandlerClassName);
+            var type = Type.GetType(handlerClassName);
             if (type != null)
             {
-                if (type.BaseType == typeof(SimpleItemCraftingHandler))
+                if (type.IsSubclassOf(typeof(SimpleItemCraftingHandler)))
                 {
                     return (IItemCraftingHandler)Activator.CreateInstance(type, crafting.SimpleCraftingSettings)!;
                 }
@@ -161,7 +163,7 @@ public class ItemCraftAction
                 return (IItemCraftingHandler)Activator.CreateInstance(type)!;
             }
 
-            throw new ArgumentException($"Item crafting handler '{crafting.ItemCraftingHandlerClassName}' not found.", nameof(crafting));
+            throw new ArgumentException($"Item crafting handler '{handlerClassName}' not found.", nameof(crafting));
         }
 
         if (crafting.SimpleCraftingSettings != null)

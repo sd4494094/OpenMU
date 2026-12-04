@@ -1222,7 +1222,7 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
 
 
         /// <summary>
-        ///   Looks up a localized string similar to Sets the five unmounted light sphere prices (12,70–74) to the MuEx client values. This affects NPC sale proceeds and material valuation for crafting..
+        ///   Looks up a localized string similar to Sets fixed NPC prices for seeds (12,60–65) and light spheres (12,70–74). Recipe 43 uses the combined seed and sphere value to calculate its success rate..
         /// </summary>
         public static string SetMuExLightSpherePrices_Description {
             get {
@@ -1231,7 +1231,7 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to MuEx light sphere prices.
+        ///   Looks up a localized string similar to MuEx light sphere prices and crafting.
         /// </summary>
         public static string SetMuExLightSpherePrices_Name {
             get {
