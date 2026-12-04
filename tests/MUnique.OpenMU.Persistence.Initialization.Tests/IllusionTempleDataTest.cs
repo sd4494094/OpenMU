@@ -216,6 +216,10 @@ internal class IllusionTempleDataTest
         Assert.That(definitions.Select(d => (short)d.GameLevel), Is.EquivalentTo(new short[] { 1, 2, 3, 4, 5, 6 }));
         Assert.That(definitions.Select(d => d.Entrance?.Map?.Number), Is.EquivalentTo(TempleMapNumbers.Select(n => (short?)n)));
         Assert.That(definitions, Has.All.Matches<MiniGameDefinition>(d => d.TicketItem == ticket));
+        Assert.That(
+            definitions,
+            Has.All.Matches<MiniGameDefinition>(d => d.TicketItemLevel == d.GameLevel),
+            "Every Illusion Temple tier must require the ticket level matching that tier.");
         Assert.That(definitions, Has.All.Matches<MiniGameDefinition>(d => d.MapCreationPolicy == MiniGameMapCreationPolicy.Shared));
 
         // The event is team based and scores per team, so parties are not allowed, and it needs at
