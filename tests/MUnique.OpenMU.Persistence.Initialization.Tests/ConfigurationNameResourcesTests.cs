@@ -116,6 +116,7 @@ internal class ConfigurationNameResourcesTests
             if (initializer is VersionSeasonSix.DataInitialization)
             {
                 await new AddAcheronMapUpdatePlugIn().ApplyUpdateAsync(context, configuration).ConfigureAwait(false);
+                await new AddMuExArcaWarMapUpdatePlugIn().ApplyUpdateAsync(context, configuration).ConfigureAwait(false);
                 await new AddMuExLesnarDialogueUpdatePlugIn().ApplyUpdateAsync(context, configuration).ConfigureAwait(false);
             }
 
