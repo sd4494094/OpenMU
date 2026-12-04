@@ -72,6 +72,7 @@
   <data name="Karutan1" xml:space="preserve"><value>卡伦特 1</value></data>
   <data name="Karutan2" xml:space="preserve"><value>卡伦特 2</value></data>
   <data name="Acheron" xml:space="preserve"><value>阿卡伦</value></data>
+  <data name="ArcaWar" xml:space="preserve"><value>阿尔卡战争</value></data>
   <data name="Arena" xml:space="preserve">
     <value>竞技场</value>
   </data>

@@ -108,6 +108,11 @@ passive dialogue window. Keep the MuEx dialogue and word tables
 in the client installation. The Arka War application, registration, exchange,
 admission and status actions require separate compatibility work.
 
+The optional *MuEx Arca War map 92* update adds the shared Acheron terrain
+and four internal passages for map 92. Assign the map to the intended game
+server configuration and use a MuMain build that supports the shared terrain.
+Event admission and registration are separate features.
+
 ## Preconditions
 
 If the database is not installed yet, or a schema update is pending, this page
