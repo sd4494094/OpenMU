@@ -543,4 +543,10 @@
   <data name="AddMuExFactoryMaterials_Description" xml:space="preserve">
     <value>添加 11 件 MuEx 合成工厂材料的物品定义。保留已有定义，配方和掉落设置沿用现有配置。</value>
   </data>
+  <data name="SetMuExIllusionTicketSize_Name" xml:space="preserve">
+    <value>对齐 MuEx 幻影教凭证占格</value>
+  </data>
+  <data name="SetMuExIllusionTicketSize_Description" xml:space="preserve">
+    <value>为使用 MuEx 客户端物品目录的服务器，将幻影教凭证 (13,51) 的占格调整为 2×2。</value>
+  </data>
 </root>

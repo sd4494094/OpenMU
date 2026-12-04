@@ -1258,6 +1258,24 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Sets the Illusion Sorcerer Covenant (13,51) footprint to 2×2 when selected for a realm using the MuEx client catalog..
+        /// </summary>
+        public static string SetMuExIllusionTicketSize_Description {
+            get {
+                return ResourceManager.GetString("SetMuExIllusionTicketSize_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Align MuEx Illusion Temple item size.
+        /// </summary>
+        public static string SetMuExIllusionTicketSize_Name {
+            get {
+                return ResourceManager.GetString("SetMuExIllusionTicketSize_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Sets Crywolf Fortress to level 10 and free travel, and Loren Market to level 1 and 10,000 Zen. Select for a realm with matching MuEx client menu data..
         /// </summary>
         public static string SetMuExWarpRequirements_Description {

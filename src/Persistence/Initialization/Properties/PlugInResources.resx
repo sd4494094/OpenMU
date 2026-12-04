@@ -526,4 +526,10 @@
   <data name="AddMuExFactoryMaterials_Description" xml:space="preserve">
     <value>Adds 11 MuEx factory material definitions. Preserves existing definitions and leaves recipes and drops unchanged.</value>
   </data>
+  <data name="SetMuExIllusionTicketSize_Name" xml:space="preserve">
+    <value>Align MuEx Illusion Temple item size</value>
+  </data>
+  <data name="SetMuExIllusionTicketSize_Description" xml:space="preserve">
+    <value>Sets the Illusion Sorcerer Covenant (13,51) footprint to 2×2 when selected for a realm using the MuEx client catalog.</value>
+  </data>
 </root>
