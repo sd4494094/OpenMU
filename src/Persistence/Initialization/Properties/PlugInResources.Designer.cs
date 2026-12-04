@@ -1222,6 +1222,24 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
 
 
         /// <summary>
+        ///   Looks up a localized string similar to Sets the five unmounted light sphere prices (12,70–74) to the MuEx client values. This affects NPC sale proceeds and material valuation for crafting..
+        /// </summary>
+        public static string SetMuExLightSpherePrices_Description {
+            get {
+                return ResourceManager.GetString("SetMuExLightSpherePrices_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to MuEx light sphere prices.
+        /// </summary>
+        public static string SetMuExLightSpherePrices_Name {
+            get {
+                return ResourceManager.GetString("SetMuExLightSpherePrices_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Sets fixed prices for seed spheres (12,100–129) to the MuEx client catalog values. Select for a realm using that catalog..
         /// </summary>
         public static string SetMuExSeedSpherePrices_Description {

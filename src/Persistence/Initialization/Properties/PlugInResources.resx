@@ -484,6 +484,12 @@
   <data name="AddMuExBattlefieldSpoils_Description" xml:space="preserve">
     <value>Adds the Battlefield Spoils item definition. Existing definitions are preserved.</value>
   </data>
+  <data name="SetMuExLightSpherePrices_Name" xml:space="preserve">
+    <value>MuEx light sphere prices</value>
+  </data>
+  <data name="SetMuExLightSpherePrices_Description" xml:space="preserve">
+    <value>Sets the five unmounted light sphere prices (12,70–74) to the MuEx client values. This affects NPC sale proceeds and material valuation for crafting.</value>
+  </data>
   <data name="SetMuExSeedSpherePrices_Name" xml:space="preserve">
     <value>MuEx seed sphere prices</value>
   </data>
