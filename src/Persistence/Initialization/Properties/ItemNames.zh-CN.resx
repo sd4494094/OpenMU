@@ -184,10 +184,10 @@
     <value>大天使绝对权杖</value>
   </data>
   <data name="SoleilScepter" xml:space="preserve">
-    <value>圣尊天使之杖</value>
+    <value>圣尊天使权杖</value>
   </data>
   <data name="ShiningScepter" xml:space="preserve">
-    <value>弹奏权杖</value>
+    <value>圣光权杖</value>
   </data>
   <data name="FrostMace" xml:space="preserve">
     <value>巨毒之刺</value>
@@ -196,7 +196,7 @@
     <value>独裁权杖</value>
   </data>
   <data name="StrykerScepter" xml:space="preserve">
-    <value>圣光权杖</value>
+    <value>弹奏权杖</value>
   </data>
   <data name="LightSpear" xml:space="preserve">
     <value>黑武士</value>
@@ -304,10 +304,10 @@
     <value>碧影魔弓</value>
   </data>
   <data name="StingerBow" xml:space="preserve">
-    <value>傲视魔弓</value>
+    <value>神羽之弓</value>
   </data>
   <data name="AirLynBow" xml:space="preserve">
-    <value>圣天使之弓</value>
+    <value>傲视魔弓</value>
   </data>
   <data name="SkullStaff" xml:space="preserve">
     <value>骷髅杖</value>
@@ -1453,94 +1453,94 @@
     <value>光之石（五）</value>
   </data>
   <data name="SeedSphereFire1" xml:space="preserve">
-    <value>荧光宝石（火，1阶）</value>
+    <value>荧光宝石（火）</value>
   </data>
   <data name="SeedSphereWater1" xml:space="preserve">
-    <value>荧光宝石（水，1阶）</value>
+    <value>荧光宝石（水）</value>
   </data>
   <data name="SeedSphereIce1" xml:space="preserve">
-    <value>荧光宝石（冰，1阶）</value>
+    <value>荧光宝石（冰）</value>
   </data>
   <data name="SeedSphereWind1" xml:space="preserve">
-    <value>荧光宝石（风，1阶）</value>
+    <value>荧光宝石（风）</value>
   </data>
   <data name="SeedSphereLightning1" xml:space="preserve">
-    <value>荧光宝石（雷，1阶）</value>
+    <value>荧光宝石（雷）</value>
   </data>
   <data name="SeedSphereEarth1" xml:space="preserve">
-    <value>荧光宝石（土，1阶）</value>
+    <value>荧光宝石（土）</value>
   </data>
   <data name="SeedSphereFire2" xml:space="preserve">
-    <value>荧光宝石（火，2阶）</value>
+    <value>荧光宝石（火）</value>
   </data>
   <data name="SeedSphereWater2" xml:space="preserve">
-    <value>荧光宝石（水，2阶）</value>
+    <value>荧光宝石（水）</value>
   </data>
   <data name="SeedSphereIce2" xml:space="preserve">
-    <value>荧光宝石（冰，2阶）</value>
+    <value>荧光宝石（冰）</value>
   </data>
   <data name="SeedSphereWind2" xml:space="preserve">
-    <value>荧光宝石（风，2阶）</value>
+    <value>荧光宝石（风）</value>
   </data>
   <data name="SeedSphereLightning2" xml:space="preserve">
-    <value>荧光宝石（雷，2阶）</value>
+    <value>荧光宝石（雷）</value>
   </data>
   <data name="SeedSphereEarth2" xml:space="preserve">
-    <value>荧光宝石（土，2阶）</value>
+    <value>荧光宝石（土）</value>
   </data>
   <data name="SeedSphereFire3" xml:space="preserve">
-    <value>荧光宝石（火，3阶）</value>
+    <value>荧光宝石（火）</value>
   </data>
   <data name="SeedSphereWater3" xml:space="preserve">
-    <value>荧光宝石（水，3阶）</value>
+    <value>荧光宝石（水）</value>
   </data>
   <data name="SeedSphereIce3" xml:space="preserve">
-    <value>荧光宝石（冰，3阶）</value>
+    <value>荧光宝石（冰）</value>
   </data>
   <data name="SeedSphereWind3" xml:space="preserve">
-    <value>荧光宝石（风，3阶）</value>
+    <value>荧光宝石（风）</value>
   </data>
   <data name="SeedSphereLightning3" xml:space="preserve">
-    <value>荧光宝石（雷，3阶）</value>
+    <value>荧光宝石（雷）</value>
   </data>
   <data name="SeedSphereEarth3" xml:space="preserve">
-    <value>荧光宝石（土，3阶）</value>
+    <value>荧光宝石（土）</value>
   </data>
   <data name="SeedSphereFire4" xml:space="preserve">
-    <value>荧光宝石（火，4阶）</value>
+    <value>荧光宝石（火）</value>
   </data>
   <data name="SeedSphereWater4" xml:space="preserve">
-    <value>荧光宝石（水，4阶）</value>
+    <value>荧光宝石（水）</value>
   </data>
   <data name="SeedSphereIce4" xml:space="preserve">
-    <value>荧光宝石（冰，4阶）</value>
+    <value>荧光宝石（冰）</value>
   </data>
   <data name="SeedSphereWind4" xml:space="preserve">
-    <value>荧光宝石（风，4阶）</value>
+    <value>荧光宝石（风）</value>
   </data>
   <data name="SeedSphereLightning4" xml:space="preserve">
-    <value>荧光宝石（雷，4阶）</value>
+    <value>荧光宝石（雷）</value>
   </data>
   <data name="SeedSphereEarth4" xml:space="preserve">
-    <value>荧光宝石（土，4阶）</value>
+    <value>荧光宝石（土）</value>
   </data>
   <data name="SeedSphereFire5" xml:space="preserve">
-    <value>荧光宝石（火，5阶）</value>
+    <value>荧光宝石（火）</value>
   </data>
   <data name="SeedSphereWater5" xml:space="preserve">
-    <value>荧光宝石（水，5阶）</value>
+    <value>荧光宝石（水）</value>
   </data>
   <data name="SeedSphereIce5" xml:space="preserve">
-    <value>荧光宝石（冰，5阶）</value>
+    <value>荧光宝石（冰）</value>
   </data>
   <data name="SeedSphereWind5" xml:space="preserve">
-    <value>荧光宝石（风，5阶）</value>
+    <value>荧光宝石（风）</value>
   </data>
   <data name="SeedSphereLightning5" xml:space="preserve">
-    <value>荧光宝石（雷，5阶）</value>
+    <value>荧光宝石（雷）</value>
   </data>
   <data name="SeedSphereEarth5" xml:space="preserve">
-    <value>荧光宝石（土，5阶）</value>
+    <value>荧光宝石（土）</value>
   </data>
   <data name="PackedJewelOfLife" xml:space="preserve">
     <value>生命宝石组合</value>
@@ -1594,7 +1594,7 @@
     <value>变身戒指</value>
   </data>
   <data name="LifeStone" xml:space="preserve">
-    <value>生命之石</value>
+    <value>复活石</value>
   </data>
   <data name="PendantOfLighting" xml:space="preserve">
     <value>雷之项链</value>
@@ -1681,7 +1681,7 @@
     <value>骷髅战士变身指环</value>
   </data>
   <data name="JackOLanternTransformationRing" xml:space="preserve">
-    <value>南瓜变身指环</value>
+    <value>南瓜灯变身指环</value>
   </data>
   <data name="ChristmasTransformationRing" xml:space="preserve">
     <value>圣诞变身指环</value>
@@ -1696,7 +1696,7 @@
     <value>旧卷纸</value>
   </data>
   <data name="IllusionSorcererCovenant" xml:space="preserve">
-    <value>幻影教药水</value>
+    <value>血的卷纸</value>
   </data>
   <data name="ScrollOfBlood" xml:space="preserve">
     <value>血的卷纸</value>
@@ -1822,7 +1822,7 @@
     <value>帝王之书;荣誉之戒</value>
   </data>
   <data name="BrokenSwordDarkStone" xml:space="preserve">
-    <value>断魂之剑;暗黑之石</value>
+    <value>断魂之剑</value>
   </data>
   <data name="TearOfElf" xml:space="preserve">
     <value>精灵之泪</value>
@@ -1849,13 +1849,13 @@
     <value>蓝色宝箱</value>
   </data>
   <data name="SmallShieldPotion" xml:space="preserve">
-    <value>SD恢复药水（小）</value>
+    <value>小防护药水</value>
   </data>
   <data name="MediumShieldPotion" xml:space="preserve">
-    <value>SD恢复药水（中）</value>
+    <value>中防护药水</value>
   </data>
   <data name="LargeShieldPotion" xml:space="preserve">
-    <value>SD恢复药水（大）</value>
+    <value>大防护药水</value>
   </data>
   <data name="EliteHealingPotion" xml:space="preserve">
     <value>精华治疗药水</value>
@@ -1873,7 +1873,7 @@
     <value>小生命圣水</value>
   </data>
   <data name="MediumComplexPotion" xml:space="preserve">
-    <value>中瓶复合药水</value>
+    <value>中生命圣水</value>
   </data>
   <data name="LargeComplexPotion" xml:space="preserve">
     <value>大生命圣水</value>
@@ -1885,7 +1885,7 @@
     <value>再生宝石</value>
   </data>
   <data name="LowerRefineStone" xml:space="preserve">
-    <value>低级进化宝石</value>
+    <value>初级进化宝石</value>
   </data>
   <data name="HigherRefineStone" xml:space="preserve">
     <value>高级进化宝石</value>
@@ -2122,16 +2122,16 @@
     <value>力量洗点果实</value>
   </data>
   <data name="ResetFruitAgility" xml:space="preserve">
-    <value>敏捷重置果实</value>
+    <value>敏捷洗点果实</value>
   </data>
   <data name="ResetFruitVitality" xml:space="preserve">
-    <value>体力重置果实</value>
+    <value>体力洗点果实</value>
   </data>
   <data name="ResetFruitEnergy" xml:space="preserve">
     <value>智力洗点果实</value>
   </data>
   <data name="ResetFruitCommand" xml:space="preserve">
-    <value>统率重置果实</value>
+    <value>统率洗点果实</value>
   </data>
   <data name="DevilSquareFreeTicket" xml:space="preserve">
     <value>恶魔广场自由入场券</value>
@@ -2149,16 +2149,16 @@
     <value>次元魔镜</value>
   </data>
   <data name="ShiningJewelleryCase" xml:space="preserve">
-    <value>闪耀首饰盒</value>
+    <value>闪耀的宝石盒</value>
   </data>
   <data name="ElegantJewelleryCase" xml:space="preserve">
-    <value>精致首饰盒</value>
+    <value>精炼的宝石盒</value>
   </data>
   <data name="SteelJewelleryCase" xml:space="preserve">
-    <value>钢铁首饰盒</value>
+    <value>铁制宝石盒</value>
   </data>
   <data name="OldJewelleryCase" xml:space="preserve">
-    <value>古旧首饰盒</value>
+    <value>陈旧的宝石盒</value>
   </data>
   <data name="CursedCastleWater" xml:space="preserve">
     <value>诅咒之礼</value>
