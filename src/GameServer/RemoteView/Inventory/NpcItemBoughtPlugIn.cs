@@ -44,7 +44,7 @@ public class NpcItemBoughtPlugIn : INpcItemBoughtPlugIn
             var span = connection.Output.GetSpan(size)[..size];
             var packet = new ItemBoughtRef(span)
             {
-                InventorySlot = newItem.ItemSlot,
+                InventorySlot = this._player.ToClientSlot(newItem.ItemSlot),
             };
             var itemSize = itemSerializer.SerializeItem(packet.ItemData, newItem);
             var actualSize = ItemBoughtRef.GetRequiredSize(itemSize);

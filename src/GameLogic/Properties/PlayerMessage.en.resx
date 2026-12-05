@@ -1289,4 +1289,16 @@ PK状态：{14}
   <data name="WarpZenRequired" xml:space="preserve">
     <value>传送需要{0}金币。</value>
   </data>
+  <data name="CharacterRequiresExpandedItemClient" xml:space="preserve">
+    <value>该角色持有需要 MuMain 20405 客户端的物品。请使用该版本重新连接。</value>
+  </data>
+  <data name="VaultRequiresExpandedItemClient" xml:space="preserve">
+    <value>仓库中有需要 MuMain 20405 客户端的物品。</value>
+  </data>
+  <data name="TradePartnerRequiresExpandedItemClient" xml:space="preserve">
+    <value>对方需要使用 MuMain 20405 客户端才能接收这件物品。</value>
+  </data>
+  <data name="CharacterRequiresAdditionalEquipmentSlots" xml:space="preserve">
+    <value>This character has equipment in slots which this client does not support.</value>
+  </data>
 </root>

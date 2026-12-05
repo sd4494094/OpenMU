@@ -44,7 +44,7 @@ public class PlayerShopBuyRequestResultExtendedPlugIn : IPlayerShopBuyRequestRes
             var itemSerializer = this._player.ItemSerializer;
             var array = new byte[itemSerializer.NeededSpace];
             itemSerializer.SerializeItem(array, item);
-            await connection.SendPlayerShopBuyResultExtendedAsync(seller?.GetId(this._player) ?? ushort.MaxValue, Convert(result), item.ItemSlot, array).ConfigureAwait(false);
+            await connection.SendPlayerShopBuyResultExtendedAsync(seller?.GetId(this._player) ?? ushort.MaxValue, Convert(result), this._player.ToClientSlot(item.ItemSlot), array).ConfigureAwait(false);
             return;
         }
 

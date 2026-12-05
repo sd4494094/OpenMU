@@ -22,8 +22,20 @@ public class ItemStorageAdapter : ItemStorage
     /// <param name="firstItemSlot">The first item slot.</param>
     /// <param name="itemSlotCount">The item slot count.</param>
     public ItemStorageAdapter(ItemStorage actualStorage, byte firstItemSlot, byte itemSlotCount)
+        : this(actualStorage, firstItemSlot, itemSlotCount, false)
     {
-        this._adapter = new CollectionAdapter(actualStorage.Items, firstItemSlot, itemSlotCount);
+    }
+
+    /// <summary>
+    /// Initializes an adapter which can also expose the additional equipment.
+    /// </summary>
+    /// <param name="actualStorage">The actual storage.</param>
+    /// <param name="firstItemSlot">The first item slot.</param>
+    /// <param name="itemSlotCount">The item slot count.</param>
+    /// <param name="includeAdditionalEquipment">Whether to include additional equipment outside the contiguous storage range.</param>
+    internal ItemStorageAdapter(ItemStorage actualStorage, byte firstItemSlot, byte itemSlotCount, bool includeAdditionalEquipment)
+    {
+        this._adapter = new CollectionAdapter(actualStorage.Items, firstItemSlot, itemSlotCount, includeAdditionalEquipment);
         this.ActualStorage = actualStorage;
     }
 
@@ -54,12 +66,14 @@ public class ItemStorageAdapter : ItemStorage
         private readonly ICollection<Item> _actualCollection;
         private readonly byte _firstItemSlot;
         private readonly byte _itemSlotCount;
+        private readonly bool _includeAdditionalEquipment;
 
-        public CollectionAdapter(ICollection<Item> actualCollection, byte firstItemSlot, byte itemSlotCount)
+        public CollectionAdapter(ICollection<Item> actualCollection, byte firstItemSlot, byte itemSlotCount, bool includeAdditionalEquipment)
         {
             this._actualCollection = actualCollection;
             this._firstItemSlot = firstItemSlot;
             this._itemSlotCount = itemSlotCount;
+            this._includeAdditionalEquipment = includeAdditionalEquipment;
         }
 
         /// <inheritdoc />
@@ -120,7 +134,8 @@ public class ItemStorageAdapter : ItemStorage
 
         private bool IsSlotOfThisStorage(byte itemSlot)
         {
-            return itemSlot >= this._firstItemSlot && itemSlot < this._firstItemSlot + this._itemSlotCount;
+            return (itemSlot >= this._firstItemSlot && itemSlot < this._firstItemSlot + this._itemSlotCount)
+                || (this._includeAdditionalEquipment && InventoryConstants.IsAdditionalEquipmentSlot(itemSlot));
         }
     }
 }

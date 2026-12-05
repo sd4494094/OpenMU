@@ -35,6 +35,10 @@ internal class ItemMoveExtendedHandlerPlugIn : IPacketHandlerPlugIn
         ItemMoveRequestExtended message = packet;
 
         // we don't transmit the item binary data anymore in this extended message.
-        await this._moveAction.MoveItemAsync(player, message.FromSlot, message.FromStorage.Convert(), message.ToSlot, message.ToStorage.Convert()).ConfigureAwait(false);
+        var fromStorage = message.FromStorage.Convert();
+        var toStorage = message.ToStorage.Convert();
+        await this._moveAction.MoveItemAsync(
+            player, player.ToStorageSlot(message.FromSlot, fromStorage), fromStorage,
+            player.ToStorageSlot(message.ToSlot, toStorage), toStorage).ConfigureAwait(false);
     }
 }

@@ -1438,4 +1438,16 @@ Extensões de inventário: {18}</value>
   <data name="WarpZenRequired" xml:space="preserve">
     <value>Você precisa de {0} Zen para se teletransportar.</value>
   </data>
+  <data name="CharacterRequiresExpandedItemClient" xml:space="preserve">
+    <value>Este personagem tem itens que exigem o cliente MuMain 20405. Reconecte-se com esse cliente.</value>
+  </data>
+  <data name="VaultRequiresExpandedItemClient" xml:space="preserve">
+    <value>Este baú tem itens que exigem o cliente MuMain 20405.</value>
+  </data>
+  <data name="TradePartnerRequiresExpandedItemClient" xml:space="preserve">
+    <value>Seu parceiro de negociação precisa do cliente MuMain 20405 para receber este item.</value>
+  </data>
+  <data name="CharacterRequiresAdditionalEquipmentSlots" xml:space="preserve">
+    <value>Este personagem tem equipamentos em espaços que este cliente não oferece.</value>
+  </data>
 </root>

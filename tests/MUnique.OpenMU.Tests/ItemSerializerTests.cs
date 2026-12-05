@@ -45,6 +45,12 @@ public class ItemSerializerTests : ItemSerializerTests<ItemSerializer>
 public class ItemSerializerExtendedTests : ItemSerializerTests<ItemSerializerExtended>;
 
 /// <summary>
+/// Unit tests for the 32-group MuMain item serializer.
+/// </summary>
+[TestFixture]
+public class ItemSerializerExtendedGroupsTests : ItemSerializerTests<ItemSerializerExtendedGroups>;
+
+/// <summary>
 /// Generic unit tests for the <see cref="IItemSerializer"/>s.
 /// </summary>
 [Ignore("Generic test")]
@@ -94,10 +100,21 @@ public class ItemSerializerTests<T>
     [TestCase(511)]
     public void HighItemNumbers(short number)
     {
+        this.AssertItemIdentityRoundTrip(14, number);
+        if (this._itemSerializer is ItemSerializerExtendedGroups)
+        {
+            this.AssertItemIdentityRoundTrip(16, number);
+            this.AssertItemIdentityRoundTrip(19, number);
+            this.AssertItemIdentityRoundTrip(31, number);
+        }
+    }
+
+    private void AssertItemIdentityRoundTrip(byte group, short number)
+    {
         using var context = this._contextProvider.CreateNewContext(this._gameConfiguration);
         var configuration = context.CreateNew<GameConfiguration>();
         var definition = context.CreateNew<ItemDefinition>();
-        definition.Group = 14;
+        definition.Group = group;
         definition.Number = number;
         configuration.Items.Add(definition);
         var item = context.CreateNew<Item>();

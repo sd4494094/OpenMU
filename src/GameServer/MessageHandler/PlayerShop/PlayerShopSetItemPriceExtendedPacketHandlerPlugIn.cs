@@ -11,6 +11,7 @@ using MUnique.OpenMU.GameLogic.PlayerActions.PlayerStore;
 using MUnique.OpenMU.GameLogic.Views.Inventory;
 using MUnique.OpenMU.GameLogic.Views.PlayerShop;
 using MUnique.OpenMU.GameServer.RemoteView.PlayerShop;
+using MUnique.OpenMU.GameServer.RemoteView.Inventory;
 using MUnique.OpenMU.Network.Packets.ClientToServer;
 using MUnique.OpenMU.Network.PlugIns;
 using MUnique.OpenMU.PlugIns;
@@ -43,6 +44,7 @@ internal class PlayerShopSetItemPriceExtendedPacketHandlerPlugIn : ISubPacketHan
         }
 
         PlayerShopSetItemPriceExtended message = packet;
+        var slot = player.ToStorageSlot(message.ItemSlot, Storages.PersonalStore);
         player.Logger.LogDebug(
             "Player [{0}] sets price of slot {1} to {2}/{3}/{4}",
             player.SelectedCharacter?.Name,
@@ -54,10 +56,10 @@ internal class PlayerShopSetItemPriceExtendedPacketHandlerPlugIn : ISubPacketHan
         if (PlayerShopPriceEncoding.Decode(message.MoneyPrice, message.PriceItemType, message.RequiredItemAmount, player.GameContext.Configuration) is not { } price)
         {
             player.Logger.LogWarning("Player [{0}] sent a price with the unknown item type {1}.", player.SelectedCharacter?.Name, message.PriceItemType);
-            await player.InvokeViewPlugInAsync<IItemPriceSetResponsePlugIn>(p => p.ItemPriceSetResponseAsync(message.ItemSlot, ItemPriceResult.Failed)).ConfigureAwait(false);
+            await player.InvokeViewPlugInAsync<IItemPriceSetResponsePlugIn>(p => p.ItemPriceSetResponseAsync(slot, ItemPriceResult.Failed)).ConfigureAwait(false);
             return;
         }
 
-        await this._setPriceAction.SetPriceAsync(player, message.ItemSlot, price).ConfigureAwait(false);
+        await this._setPriceAction.SetPriceAsync(player, slot, price).ConfigureAwait(false);
     }
 }

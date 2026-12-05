@@ -5,12 +5,14 @@
 namespace MUnique.OpenMU.Tests;
 
 using System.Collections.Concurrent;
+using System.IO.Pipelines;
 using System.Net;
 using System.Threading;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using MUnique.OpenMU.DataModel.Configuration;
+using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.Offline;
@@ -18,8 +20,13 @@ using MUnique.OpenMU.GameLogic.PlayerActions;
 using MUnique.OpenMU.GameLogic.Views;
 using MUnique.OpenMU.GameLogic.Views.Login;
 using MUnique.OpenMU.GameServer;
+using MUnique.OpenMU.GameServer.RemoteView;
+using MUnique.OpenMU.GameServer.RemoteView.Inventory;
+using MUnique.OpenMU.GameServer.RemoteView.Login;
+using MUnique.OpenMU.GameServer.RemoteView.World;
 using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Network;
+using MUnique.OpenMU.Network.Packets.ServerToClient;
 using MUnique.OpenMU.Network.PlugIns;
 using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.PlugIns;
@@ -87,6 +94,111 @@ public class GameServerFullTests
 
         Assert.That(notLoggedIn.Where(s => s.IsLoggedIn()), Is.Empty);
         Assert.That(loggedIn.Where(s => !s.IsLoggedIn()), Is.Empty);
+    }
+
+    /// <summary>
+    /// Verifies the advertised version, inventory item, and visible drops on a real loopback connection.
+    /// </summary>
+    /// <param name="episode">The MuMain protocol revision.</param>
+    /// <param name="versionText">The version sent in the game server greeting.</param>
+    /// <returns>The test task.</returns>
+    [TestCase(3, "20404")]
+    [TestCase(4, "20405")]
+    [TestCase(5, "20406")]
+    public async Task ItemProtocolEndpointAdvertisesItsRevisionAsync(byte episode, string versionText)
+    {
+        var context = this.CreateGameServerContext(maximumPlayers: 1);
+        var version = new ClientVersion(106, episode, ClientLanguage.English);
+        var versionBytes = System.Text.Encoding.ASCII.GetBytes(versionText);
+        ClientVersionResolver.Register(versionBytes, version);
+        context.PlugInManager.DiscoverAndRegisterPlugIns(typeof(ItemSerializerExtendedGroups).Assembly);
+        context.PlugInManager.DiscoverAndRegisterPlugIns(typeof(ExpandedItemGroupsNetworkEncryptionFactoryPlugIn).Assembly);
+        var port = GetFreePort();
+        var listener = CreateListener(context, port, clientVersion: version);
+        var connected = new TaskCompletionSource<RemotePlayer>(TaskCreationOptions.RunContinuationsAsynchronously);
+        listener.PlayerConnected += async args =>
+        {
+            var player = (RemotePlayer)args.ConntectedPlayer;
+            await new ShowLoginWindowPlugIn(player).ShowLoginWindowAsync().ConfigureAwait(false);
+            connected.TrySetResult(player);
+        };
+        await listener.StartAsync().ConfigureAwait(false);
+        try
+        {
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            using var client = new System.Net.Sockets.TcpClient();
+            await client.ConnectAsync(IPAddress.Loopback, port, timeout.Token).ConfigureAwait(false);
+            var greeting = new byte[GameServerEntered.Length];
+            var stream = client.GetStream();
+            await stream.ReadExactlyAsync(greeting, timeout.Token).ConfigureAwait(false);
+            var player = await connected.Task.WaitAsync(timeout.Token).ConfigureAwait(false);
+            Assert.That(greeting[^5..], Is.EqualTo(versionBytes));
+            Assert.That(player.SupportsAdditionalEquipmentSlots, Is.EqualTo(episode == 5));
+            Assert.That(player.ItemSerializer.GetType(), Is.EqualTo(episode >= 4 ? typeof(ItemSerializerExtendedGroups) : typeof(ItemSerializerExtended)));
+            Assert.That(player.AppearanceSerializer.GetType(), Is.EqualTo(episode >= 4 ? typeof(AppearanceSerializerExtendedGroups) : typeof(AppearanceSerializerExtended)));
+
+            var item = new Persistence.BasicModel.Item
+            {
+                Definition = new ItemDefinition { Group = episode >= 4 ? (byte)16 : (byte)0, Number = 0 },
+                ItemSlot = 12,
+                Durability = 1,
+            };
+            var packet = new byte[ItemAddedToInventoryRef.GetRequiredSize(5)];
+            var source = PipeReader.Create(stream, new StreamPipeReaderOptions(leaveOpen: true));
+            var decryptor = new OpenSourceClientNetworkEncryptionFactoryPlugIn().CreateDecryptor(source, DataDirection.ServerToClient);
+            try
+            {
+                await new ItemAppearPlugIn(player).ItemAppearAsync(item).ConfigureAwait(false);
+                await using var plaintext = decryptor.Reader.AsStream(leaveOpen: true);
+                await plaintext.ReadExactlyAsync(packet, timeout.Token).ConfigureAwait(false);
+                var expectedIdentity = episode >= 4 ? (byte)0x08 : (byte)0x00;
+                var backpackWireSlot = (byte)(episode == 5 ? 16 : 12);
+                Assert.That(packet, Is.EqualTo(new byte[] { 0xC3, 9, 0x22, backpackWireSlot, expectedIdentity, 0, 0, 1, 0 }));
+
+                var moved = new byte[ItemMovedRef.GetRequiredSize(5)];
+                var movedView = new ItemMovedPlugIn(player);
+                await movedView.ItemMovedAsync(item, 235, Storages.PersonalStore).ConfigureAwait(false);
+                await plaintext.ReadExactlyAsync(moved, timeout.Token).ConfigureAwait(false);
+                Assert.That(moved[4], Is.EqualTo(episode == 5 ? 239 : 235));
+                await movedView.ItemMovedAsync(item, 12, Storages.Vault).ConfigureAwait(false);
+                await plaintext.ReadExactlyAsync(moved, timeout.Token).ConfigureAwait(false);
+                Assert.That(moved[4], Is.EqualTo(12));
+                if (episode == 5)
+                {
+                    await movedView.ItemMovedAsync(item, 236, Storages.Inventory).ConfigureAwait(false);
+                    await plaintext.ReadExactlyAsync(moved, timeout.Token).ConfigureAwait(false);
+                    Assert.That(moved[4], Is.EqualTo(12));
+                }
+
+                var map = new GameMap(new GameMapDefinition(), TimeSpan.FromMinutes(1), 8);
+                await using var regularDrop = new DroppedItem(
+                    new Persistence.BasicModel.Item { Definition = new ItemDefinition { Group = 0, Number = 7 }, Durability = 1 },
+                    new(10, 20), map, dropper: null, owners: null) { Id = 1 };
+                await using var expandedDrop = new DroppedItem(
+                    new Persistence.BasicModel.Item { Definition = new ItemDefinition { Group = 17, Number = 350 }, Durability = 1 },
+                    new(11, 21), map, dropper: null, owners: null) { Id = 2 };
+                await new ShowDroppedItemsPlugIn(player).ShowDroppedItemsAsync([regularDrop, expandedDrop], false).ConfigureAwait(false);
+                var header = new byte[5];
+                await plaintext.ReadExactlyAsync(header, timeout.Token).ConfigureAwait(false);
+                var count = episode >= 4 ? 2 : 1;
+                Assert.That(header, Is.EqualTo(new byte[] { 0xC2, 0, (byte)(5 + count * 9), 0x20, (byte)count }));
+                var drops = new byte[count * 9];
+                await plaintext.ReadExactlyAsync(drops, timeout.Token).ConfigureAwait(false);
+                Assert.That(drops[..9], Is.EqualTo(new byte[] { 0, 1, 10, 20, 0, 7, 0, 1, 0 }));
+                if (episode >= 4)
+                {
+                    Assert.That(drops[9..], Is.EqualTo(new byte[] { 0, 2, 11, 21, 0x19, 94, 0, 1, 0 }));
+                }
+            }
+            finally
+            {
+                await decryptor.Reader.CompleteAsync().ConfigureAwait(false);
+            }
+        }
+        finally
+        {
+            listener.Stop();
+        }
     }
 
     /// <summary>
@@ -602,14 +714,15 @@ public class GameServerFullTests
         return offlinePlayer;
     }
 
-    private static DefaultTcpGameServerListener CreateListener(GameServerContext gameContext, int port, IGameServerStateObserver? observer = null, ILoggerFactory? loggerFactory = null)
+    private static DefaultTcpGameServerListener CreateListener(GameServerContext gameContext, int port, IGameServerStateObserver? observer = null, ILoggerFactory? loggerFactory = null, ClientVersion? clientVersion = null)
     {
+        var version = clientVersion ?? new ClientVersion(6, 3, ClientLanguage.English);
         var resolver = new Mock<IIpAddressResolver>();
         resolver.Setup(r => r.ResolveIPv4Async()).ReturnsAsync(IPAddress.Loopback);
         var endpoint = new Persistence.BasicModel.GameServerEndpoint
         {
             NetworkPort = port,
-            Client = new Persistence.BasicModel.GameClientDefinition { Season = 6, Episode = 3, Language = ClientLanguage.English },
+            Client = new Persistence.BasicModel.GameClientDefinition { Season = version.Season, Episode = version.Episode, Language = version.Language },
         };
         var serverInfo = new ServerInfo(0, "test", 0, gameContext.ServerConfiguration.MaximumPlayers);
         return new DefaultTcpGameServerListener(endpoint, serverInfo, gameContext, observer ?? new Mock<IGameServerStateObserver>().Object, resolver.Object, loggerFactory ?? new NullLoggerFactory());

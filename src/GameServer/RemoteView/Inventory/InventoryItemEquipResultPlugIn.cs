@@ -29,5 +29,5 @@ internal class InventoryItemEquipResultPlugIn : IInventoryItemEquipResultPlugIn
 
     /// <inheritdoc />
     public ValueTask ShowInventoryItemEquipResultAsync(byte slot, byte state) =>
-        this._player.Connection.SendInventoryItemEquipResultAsync(slot, state);
+        this._player.Connection.SendInventoryItemEquipResultAsync(this._player.ToClientSlot(slot), state);
 }

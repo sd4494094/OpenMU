@@ -10,6 +10,7 @@ using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.PlayerActions.MiniGames;
 using MUnique.OpenMU.GameServer.MessageHandler.MuHelper;
+using MUnique.OpenMU.GameServer.RemoteView.Inventory;
 using MUnique.OpenMU.Network.Packets.ClientToServer;
 using MUnique.OpenMU.PlugIns;
 
@@ -57,11 +58,10 @@ internal class IllusionTempleEnterHandlerPlugIn : ISubPacketHandlerPlugIn
         var definition = definitions.FirstOrDefault(def => def.GameLevel == request.MapNumber)
                          ?? definitions.FirstOrDefault(def => def.Entrance?.Map?.Number == request.MapNumber);
 
-        // The client sends the absolute inventory slot, while the action expects the index within the
-        // inventory itself. An equipment slot would turn into a huge index when cast to a byte, so it's
-        // refused right here instead of pointing at an unrelated slot.
-        var ticketIndex = request.ItemSlot - InventoryConstants.EquippableSlotsCount;
-        if (ticketIndex < 0)
+        // Inventory storage uses absolute slots. Only the wire value 0xFF requests automatic selection.
+        var ticketSlot = player.ToStorageSlot(request.ItemSlot);
+        if (request.ItemSlot != byte.MaxValue
+            && (ticketSlot < InventoryConstants.EquippableSlotsCount || ticketSlot >= InventoryConstants.FirstStoreItemSlotIndex))
         {
             return;
         }
@@ -70,6 +70,6 @@ internal class IllusionTempleEnterHandlerPlugIn : ISubPacketHandlerPlugIn
             player,
             MiniGameType.IllusionTemple,
             definition?.GameLevel ?? request.MapNumber,
-            (byte)ticketIndex).ConfigureAwait(false);
+            ticketSlot).ConfigureAwait(false);
     }
 }

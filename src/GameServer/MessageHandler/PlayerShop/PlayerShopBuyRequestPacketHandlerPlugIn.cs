@@ -11,6 +11,7 @@ using MUnique.OpenMU.GameLogic.PlayerActions.PlayerStore;
 using MUnique.OpenMU.GameLogic.Views;
 using MUnique.OpenMU.GameLogic.Views.Inventory;
 using MUnique.OpenMU.Interfaces;
+using MUnique.OpenMU.GameServer.RemoteView.Inventory;
 using MUnique.OpenMU.Network.Packets.ClientToServer;
 using MUnique.OpenMU.PlugIns;
 
@@ -54,6 +55,6 @@ internal class PlayerShopBuyRequestPacketHandlerPlugIn : ISubPacketHandlerPlugIn
             return;
         }
 
-        await this._buyAction.BuyItemAsync(player, requestedPlayer, message.ItemSlot).ConfigureAwait(false);
+        await this._buyAction.BuyItemAsync(player, requestedPlayer, player.ToStorageSlot(message.ItemSlot, Storages.PersonalStore)).ConfigureAwait(false);
     }
 }

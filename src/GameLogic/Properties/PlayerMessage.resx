@@ -1348,4 +1348,16 @@ Inventory Extensions: {18}</value>
   <data name="WarpZenRequired" xml:space="preserve">
     <value>You need {0} Zen in order to warp.</value>
   </data>
+  <data name="CharacterRequiresExpandedItemClient" xml:space="preserve">
+    <value>This character has items that require the MuMain 20405 client. Reconnect with that client.</value>
+  </data>
+  <data name="VaultRequiresExpandedItemClient" xml:space="preserve">
+    <value>This vault has items that require the MuMain 20405 client.</value>
+  </data>
+  <data name="TradePartnerRequiresExpandedItemClient" xml:space="preserve">
+    <value>Your trade partner needs the MuMain 20405 client to receive this item.</value>
+  </data>
+  <data name="CharacterRequiresAdditionalEquipmentSlots" xml:space="preserve">
+    <value>This character has equipment in slots which this client does not support.</value>
+  </data>
 </root>

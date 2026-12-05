@@ -7,6 +7,7 @@ namespace MUnique.OpenMU.GameServer.MessageHandler.Items;
 using System.Runtime.InteropServices;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.PlayerActions.ItemConsumeActions;
+using MUnique.OpenMU.GameServer.RemoteView.Inventory;
 using MUnique.OpenMU.Network.Packets.ClientToServer;
 using MUnique.OpenMU.Network.PlugIns;
 using MUnique.OpenMU.PlugIns;
@@ -32,7 +33,7 @@ internal class ConsumeItemHandlerPlugIn : IPacketHandlerPlugIn
     public async ValueTask HandlePacketAsync(Player player, Memory<byte> packet)
     {
         ConsumeItemRequest message = packet;
-        await this._consumeAction.HandleConsumeRequestAsync(player, message.ItemSlot, message.TargetSlot, Convert(message.FruitConsumption)).ConfigureAwait(false);
+        await this._consumeAction.HandleConsumeRequestAsync(player, player.ToStorageSlot(message.ItemSlot), player.ToStorageSlot(message.TargetSlot), Convert(message.FruitConsumption)).ConfigureAwait(false);
     }
 
     private static FruitUsage Convert(ConsumeItemRequest.FruitUsage fruitConsumption)

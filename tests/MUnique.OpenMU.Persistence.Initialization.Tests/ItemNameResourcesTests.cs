@@ -81,6 +81,7 @@ internal class ItemNameResourcesTests
             await new AddMuExBattlefieldSpoilsUpdatePlugIn().ApplyUpdateAsync(context, configuration).ConfigureAwait(false);
             await new AddMuExInventoryEffectItemsUpdatePlugIn().ApplyUpdateAsync(context, configuration).ConfigureAwait(false);
             await new AddMuExHolySpiritStaffAndSuccubusSetUpdatePlugIn().ApplyUpdateAsync(context, configuration).ConfigureAwait(false);
+            await new AddMuExAdditionalEquipmentUpdatePlugIn().ApplyUpdateAsync(context, configuration).ConfigureAwait(false);
         }
 
         var culture = CultureInfo.GetCultureInfo("zh-CN");

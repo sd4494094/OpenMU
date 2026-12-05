@@ -9,6 +9,7 @@ using MUnique.OpenMU.DataModel;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.PlayerActions.MiniGames;
+using MUnique.OpenMU.GameServer.RemoteView.Inventory;
 using MUnique.OpenMU.Network.Packets.ClientToServer;
 using MUnique.OpenMU.PlugIns;
 
@@ -42,7 +43,9 @@ internal class DevilSquareEnterHandlerPlugIn : IPacketHandlerPlugIn
 
         DevilSquareEnterRequest request = packet;
         var actualLevel = request.SquareLevel + 1;
-        var ticketIndex = request.TicketItemInventoryIndex - InventoryConstants.EquippableSlotsCount;
+        var ticketIndex = request.TicketItemInventoryIndex == byte.MaxValue
+            ? byte.MaxValue
+            : player.ToStorageSlot(request.TicketItemInventoryIndex) - InventoryConstants.EquippableSlotsCount;
         await this._enterAction.TryEnterMiniGameAsync(player, MiniGameType.DevilSquare, actualLevel, (byte)ticketIndex).ConfigureAwait(false);
     }
 }

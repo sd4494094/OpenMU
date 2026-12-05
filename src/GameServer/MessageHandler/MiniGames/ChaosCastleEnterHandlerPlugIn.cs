@@ -9,6 +9,7 @@ using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.GameLogic.PlayerActions.MiniGames;
+using MUnique.OpenMU.GameServer.RemoteView.Inventory;
 using MUnique.OpenMU.Network.Packets.ClientToServer;
 using MUnique.OpenMU.PlugIns;
 
@@ -47,7 +48,7 @@ internal class ChaosCastleEnterHandlerPlugIn : IPacketHandlerPlugIn
         }
 
         var actualLevel = request.CastleLevel;
-        var ticketIndex = request.TicketItemInventoryIndex;
+        var ticketIndex = player.ToStorageSlot(request.TicketItemInventoryIndex);
         var definition = player.GetSuitableMiniGameDefinition(MiniGameType.ChaosCastle, actualLevel);
 
         await this._enterAction.TryEnterMiniGameAsync(player, MiniGameType.ChaosCastle, definition?.GameLevel ?? actualLevel, ticketIndex).ConfigureAwait(false);

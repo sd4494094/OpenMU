@@ -30,6 +30,6 @@ public class ItemDurabilityChangedPlugIn : IItemDurabilityChangedPlugIn
     /// <inheritdoc/>
     public async ValueTask ItemDurabilityChangedAsync(Item item, bool afterConsumption)
     {
-        await this._player.Connection.SendItemDurabilityChangedAsync(item.ItemSlot, item.Durability(), afterConsumption).ConfigureAwait(false);
+        await this._player.Connection.SendItemDurabilityChangedAsync(this._player.ToClientSlot(item.ItemSlot), item.Durability(), afterConsumption).ConfigureAwait(false);
     }
 }

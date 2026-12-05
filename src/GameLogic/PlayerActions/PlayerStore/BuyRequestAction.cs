@@ -113,6 +113,12 @@ public class BuyRequestAction
 
         // Checked here, and not only when the item is moved into the store: the store may
         // contain it since before the item rules existed.
+        if (!player.CanRepresentItem(item))
+        {
+            await player.InvokeViewPlugInAsync<IPlayerShopBuyRequestResultPlugIn>(p => p.ShowResultAsync(requestedPlayer, ItemBuyResult.ItemBlock, null)).ConfigureAwait(false);
+            return;
+        }
+
         if (item.Definition is { IsPersonalStoreSellable: false })
         {
             player.Logger.LogWarning(
@@ -169,7 +175,7 @@ public class BuyRequestAction
             }
 
             item = requestedPlayer.ShopStorage.GetItem(slot);
-            if (item is null)
+            if (item is null || !player.CanRepresentItem(item))
             {
                 await player.InvokeViewPlugInAsync<IPlayerShopBuyRequestResultPlugIn>(p => p.ShowResultAsync(requestedPlayer, ItemBuyResult.InvalidShopSlot, null)).ConfigureAwait(false);
                 return;

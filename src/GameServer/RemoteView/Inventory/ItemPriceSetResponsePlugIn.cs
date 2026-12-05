@@ -29,6 +29,6 @@ public class ItemPriceSetResponsePlugIn : IItemPriceSetResponsePlugIn
     /// <inheritdoc />
     public async ValueTask ItemPriceSetResponseAsync(byte itemSlot, ItemPriceResult result)
     {
-        await this._player.Connection.SendPlayerShopSetItemPriceResponseAsync(itemSlot, result.Convert()).ConfigureAwait(false);
+        await this._player.Connection.SendPlayerShopSetItemPriceResponseAsync(this._player.ToClientSlot(itemSlot), result.Convert()).ConfigureAwait(false);
     }
 }

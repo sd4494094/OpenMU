@@ -329,7 +329,10 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
                 {
                     this._accountLoggingScope = this.Logger.BeginScope("Account: {Name}", this._account.LoginName);
                     this.IsVaultLocked = !string.IsNullOrWhiteSpace(this._account.VaultPassword);
-                    this.Culture = CultureInfo.GetCultures(CultureTypes.AllCultures)
+                    this.Culture = CultureHelper.GetAvailableCultures<PlayerMessage>()
+                        .FirstOrDefault(cu => cu.TwoLetterISOLanguageName == account.LanguageIsoCode
+                                              || cu.ThreeLetterISOLanguageName == account.LanguageIsoCode)
+                        ?? CultureInfo.GetCultures(CultureTypes.AllCultures)
                         .FirstOrDefault(cu => cu.TwoLetterISOLanguageName == account.LanguageIsoCode
                                               || cu.ThreeLetterISOLanguageName == account.LanguageIsoCode)
                         ?? CultureInfo.CurrentCulture;
@@ -662,6 +665,18 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     /// Gets a value indicating whether opening the player store after entering the game is supported by this instance.
     /// </summary>
     protected virtual bool IsPlayerStoreOpeningAfterEnterSupported => true;
+
+    /// <summary>
+    /// Gets whether this player's client can represent the item's identity.
+    /// </summary>
+    /// <param name="item">The item to check.</param>
+    /// <returns>Whether the item can be represented.</returns>
+    public virtual bool CanRepresentItem(Item item) => true;
+
+    /// <summary>
+    /// Gets whether the player can use equipment slots outside the ordinary inventory layout.
+    /// </summary>
+    public virtual bool SupportsAdditionalEquipmentSlots => true;
 
     /// <summary>
     /// Sets the account of the player after a successful login and notifies the subscribers

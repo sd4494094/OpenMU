@@ -29,27 +29,30 @@ public class InventoryStorage : Storage, IInventoryStorage
             GetInventorySize(0),
             EquippableSlotsCount,
             0,
-            new ItemStorageAdapter(player.SelectedCharacter?.Inventory ?? throw Error.NotInitializedProperty(player, "SelectedCharacter.Inventory"), FirstEquippableItemSlotIndex, player.InventorySize))
+            new ItemStorageAdapter(
+                player.SelectedCharacter?.Inventory ?? throw Error.NotInitializedProperty(player, "SelectedCharacter.Inventory"),
+                FirstEquippableItemSlotIndex,
+                player.InventorySize,
+                player.SupportsAdditionalEquipmentSlots))
     {
         this._player = player;
         this.EquippedItemsChanged += async eventArgs => await this.UpdateItemsOnChangeAsync(eventArgs.Item, eventArgs.IsEquipped).ConfigureAwait(false);
         this._gameContext = context;
 
-        if (player.SelectedCharacter.InventoryExtensions > 0)
+        var extensions = new List<Storage>();
+        var sizePerExtension = RowsOfOneExtension * RowSize;
+        for (int i = 0; i < player.SelectedCharacter.InventoryExtensions; i++)
         {
-            var extensions = new List<Storage>(player.SelectedCharacter.InventoryExtensions);
-
-            var sizePerExtension = RowsOfOneExtension * RowSize;
-            for (int i = 0; i < player.SelectedCharacter.InventoryExtensions; i++)
-            {
-                var offset = FirstExtensionItemSlotIndex + (i * sizePerExtension);
-                var extension = new Storage(sizePerExtension, 0, offset, this.ItemStorage);
-                extensions.Add(extension);
-            }
-
-            this.Extensions = extensions;
+            var offset = FirstExtensionItemSlotIndex + (i * sizePerExtension);
+            extensions.Add(new Storage(sizePerExtension, 0, offset, this.ItemStorage));
         }
 
+        if (player.SupportsAdditionalEquipmentSlots)
+        {
+            extensions.Add(new Storage(AdditionalEquipmentSlotCount, AdditionalEquipmentSlotCount, FirstAdditionalEquipmentSlot, this.ItemStorage));
+        }
+
+        this.Extensions = extensions;
         this.InitializePowerUps();
     }
 
@@ -66,6 +69,14 @@ public class InventoryStorage : Storage, IInventoryStorage
                 if (this.ItemArray[i] is not null)
                 {
                     yield return this.ItemArray[i]!;
+                }
+            }
+
+            for (byte slot = FirstAdditionalEquipmentSlot; slot < FirstAdditionalEquipmentSlot + AdditionalEquipmentSlotCount; slot++)
+            {
+                if (this.GetItem(slot) is { } item)
+                {
+                    yield return item;
                 }
             }
         }
@@ -94,6 +105,11 @@ public class InventoryStorage : Storage, IInventoryStorage
     /// <remarks>Additionally we need to make a temporary item persistent with the context of the player.</remarks>
     public override async ValueTask<bool> AddItemAsync(byte slot, Item item)
     {
+        if (IsAdditionalEquipmentSlot(slot) && item.Definition?.ItemSlot?.ItemSlots.Contains(slot) != true)
+        {
+            return false;
+        }
+
         Item? convertedItem = null;
         if (item is TemporaryItem temporaryItem)
         {
@@ -108,7 +124,7 @@ public class InventoryStorage : Storage, IInventoryStorage
 
         if (success)
         {
-            var isEquippedItem = this.IsWearingSlot(slot);
+            var isEquippedItem = IsEquippedSlot(slot);
             if (isEquippedItem && this.EquippedItemsChanged is { } eventHandler)
             {
                 await eventHandler(new ItemEventArgs(convertedItem ?? item, true)).ConfigureAwait(false);
@@ -121,7 +137,7 @@ public class InventoryStorage : Storage, IInventoryStorage
     /// <inheritdoc />
     public override async ValueTask RemoveItemAsync(Item item)
     {
-        var isEquippedItem = this.IsWearingSlot(item.ItemSlot);
+        var isEquippedItem = IsEquippedSlot(item.ItemSlot);
         await base.RemoveItemAsync(item).ConfigureAwait(false);
         if (isEquippedItem && this.EquippedItemsChanged is { } eventHandler)
         {
@@ -139,11 +155,6 @@ public class InventoryStorage : Storage, IInventoryStorage
     public ValueTask RaiseEquippedItemsChangedAsync(Item item, bool isEquipped, bool hasDurabilityFactorChanged = false)
     {
         return this.EquippedItemsChanged?.Invoke(new ItemEventArgs(item, isEquipped, hasDurabilityFactorChanged)) ?? ValueTask.CompletedTask;
-    }
-
-    private bool IsWearingSlot(int slot)
-    {
-        return slot >= FirstEquippableItemSlotIndex && slot <= LastEquippableItemSlotIndex;
     }
 
     private async ValueTask UpdateItemsOnChangeAsync(Item item, bool isEquipped)

@@ -76,7 +76,7 @@ internal static class BotSkillHandler
 
         // Snapshot, because consuming mutates the item collection while we iterate.
         var backpackItems = inventory.Items
-            .Where(i => i.ItemSlot >= InventoryConstants.EquippableSlotsCount)
+            .Where(i => !InventoryConstants.IsEquippedSlot(i.ItemSlot))
             .ToList();
 
         foreach (var item in backpackItems)

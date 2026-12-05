@@ -5,6 +5,7 @@
 namespace MUnique.OpenMU.GameServer.MessageHandler.Character;
 
 using System.Runtime.InteropServices;
+using MUnique.OpenMU.DataModel;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.PlayerActions.Character;
 using MUnique.OpenMU.Network.Packets.ClientToServer;
@@ -31,6 +32,23 @@ internal class CharacterSelectPacketHandlerPlugIn : ISubPacketHandlerPlugIn
     public async ValueTask HandlePacketAsync(Player player, Memory<byte> packet)
     {
         SelectCharacter message = packet;
-        await this._characterSelectAction.SelectCharacterAsync(player, message.Name).ConfigureAwait(false);
+        var name = message.Name;
+        if (player.PlayerState.CurrentState == PlayerState.CharacterSelection
+            && player.Account?.Characters.FirstOrDefault(character => character.Name == name) is { } selected)
+        {
+            var unsupportedEquipment = !player.SupportsAdditionalEquipmentSlots
+                && selected.Inventory?.Items.Any(item => InventoryConstants.IsAdditionalEquipmentSlot(item.ItemSlot)) is true;
+            if (unsupportedEquipment || selected.Inventory?.Items.Any(item => !player.CanRepresentItem(item)) is true
+                || selected.RecoveryStorage?.Items.Any(item => !player.CanRepresentItem(item)) is true)
+            {
+                await player.ShowLocalizedBlueMessageAsync(unsupportedEquipment
+                    ? "CharacterRequiresAdditionalEquipmentSlots"
+                    : "CharacterRequiresExpandedItemClient").ConfigureAwait(false);
+                await player.DisconnectAsync().ConfigureAwait(false);
+                return;
+            }
+        }
+
+        await this._characterSelectAction.SelectCharacterAsync(player, name).ConfigureAwait(false);
     }
 }

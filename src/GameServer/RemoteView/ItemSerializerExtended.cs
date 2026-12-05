@@ -49,8 +49,16 @@ public class ItemSerializerExtended : IItemSerializer
     {
         item.ThrowNotInitializedProperty(item.Definition is null, nameof(item.Definition));
         var targetStruct = new ItemStruct(target);
-        targetStruct.Group = (byte)item.Definition.Group;
-        targetStruct.Number = (ushort)item.Definition.Number;
+        if (this.SupportsExpandedGroups)
+        {
+            ExpandedItemIdentity.Write(target, item.Definition.Group, item.Definition.Number);
+        }
+        else
+        {
+            targetStruct.Group = item.Definition.Group;
+            targetStruct.Number = (ushort)item.Definition.Number;
+        }
+
         targetStruct.Level = item.IsTrainablePet() ? (byte)0 : (byte)item.Level;
         targetStruct.Durability = item.Durability();
         targetStruct.Options = this.GetOptionFlags(item);
@@ -110,8 +118,9 @@ public class ItemSerializerExtended : IItemSerializer
     public Item DeserializeItem(Span<byte> array, GameConfiguration gameConfiguration, IContext persistenceContext)
     {
         var itemStruct = new ItemStruct(array);
-        var itemGroup = itemStruct.Group;
-        var itemNumber = itemStruct.Number;
+        var (itemGroup, itemNumber) = this.SupportsExpandedGroups
+            ? ExpandedItemIdentity.Read(array)
+            : (itemStruct.Group, (int)itemStruct.Number);
         var definition = gameConfiguration.Items.FirstOrDefault(def => def.Number == itemNumber && def.Group == itemGroup)
                          ?? throw new ArgumentException($"Couldn't find the item definition for the given byte array. Extracted item number and group: {itemNumber}, {itemGroup}");
 
@@ -166,6 +175,9 @@ public class ItemSerializerExtended : IItemSerializer
 
         return item;
     }
+
+    /// <summary>Gets a value indicating whether the identity supports 32 item groups.</summary>
+    protected virtual bool SupportsExpandedGroups => false;
 
     private OptionFlags GetOptionFlags(Item item)
     {

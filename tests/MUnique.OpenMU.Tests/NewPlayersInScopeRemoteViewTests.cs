@@ -9,7 +9,9 @@ using System.IO;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using MUnique.OpenMU.AttributeSystem;
+using MUnique.OpenMU.DataModel;
 using MUnique.OpenMU.DataModel.Configuration;
+using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.GameLogic.Views;
@@ -149,6 +151,107 @@ public class NewPlayersInScopeRemoteViewTests
         });
     }
 
+    /// <summary>
+    /// Verifies that an observer only receives the equipped identity when its protocol supports it.
+    /// </summary>
+    /// <param name="episode">The observer's MuMain protocol revision.</param>
+    /// <param name="equippedGroup">The expected group after equipping the item.</param>
+    /// <returns>The test task.</returns>
+    [TestCase(3, 255)]
+    [TestCase(4, 17)]
+    public async ValueTask ExpandedEquipmentUpdatesMatchObserverProtocolAsync(byte episode, byte equippedGroup)
+    {
+        var (observer, output) = CreateObserver(new ClientVersion(106, episode, ClientLanguage.Invariant));
+        using var ownedOutput = output;
+        await using var actor = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var item = new Persistence.BasicModel.Item
+        {
+            Definition = new ItemDefinition { Group = 17, Number = 350 },
+            ItemSlot = 0,
+        };
+        var view = new AppearanceChangedExtendedPlugIn(observer);
+        await view.AppearanceChangedAsync(actor, item, true).ConfigureAwait(false);
+        await view.AppearanceChangedAsync(actor, item, false).ConfigureAwait(false);
+
+        var packets = SplitPackets(output.ToArray());
+        Assert.That(packets, Has.Count.EqualTo(2));
+        AppearanceChangedExtended equipped = packets[0].AsMemory();
+        AppearanceChangedExtended removed = packets[1].AsMemory();
+        Assert.Multiple(() =>
+        {
+            Assert.That(equipped.Header.Code, Is.EqualTo(0x25));
+            Assert.That(equipped.ItemGroup, Is.EqualTo(equippedGroup));
+            Assert.That(equipped.ItemNumber, Is.EqualTo(350));
+            Assert.That(removed.ItemGroup, Is.EqualTo(0xFF));
+        });
+    }
+
+    /// <summary>
+    /// Verifies initial additional equipment and appearance updates for normal and transformed actors.
+    /// </summary>
+    /// <param name="transformed">Whether the actor is transformed.</param>
+    /// <param name="episode">The observer's MuMain protocol revision.</param>
+    [TestCase(false, 3)]
+    [TestCase(false, 4)]
+    [TestCase(false, 5)]
+    [TestCase(true, 5)]
+    public async ValueTask AdditionalEquipmentAppearsOnlyForSupportedObserversAsync(bool transformed, byte episode)
+    {
+        var (observer, output) = CreateObserver(new ClientVersion(106, episode, ClientLanguage.English));
+        using var ownedOutput = output;
+        await using var actor = transformed
+            ? await CreateTransformedPlayerAsync().ConfigureAwait(false)
+            : await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var identities = new (byte Group, short Number)[] { (17, 202), (18, 20), (18, 0), (17, 350) };
+        var inventory = actor.Inventory!;
+        var items = new List<DataModel.Entities.Item>();
+        for (var index = 0; index < identities.Length; index++)
+        {
+            var slot = (byte)(InventoryConstants.FirstAdditionalEquipmentSlot + index);
+            var type = actor.PersistenceContext.CreateNew<ItemSlotType>();
+            type.ItemSlots.Add(slot);
+            var identity = identities[index];
+            var item = new Persistence.BasicModel.Item
+            {
+                Definition = new ItemDefinition { Group = identity.Group, Number = identity.Number, ItemSlot = type },
+                Durability = 1,
+            };
+            Assert.That(await inventory.AddItemAsync(slot, item).ConfigureAwait(false), Is.True);
+            items.Add(item);
+        }
+
+        await new NewPlayersInScopeExtendedPlugIn(observer).NewPlayersInScopeAsync([actor]).ConfigureAwait(false);
+        var updates = new AppearanceChangedExtendedPlugIn(observer);
+        foreach (var item in items)
+        {
+            await updates.AppearanceChangedAsync(actor, item, false).ConfigureAwait(false);
+            await updates.AppearanceChangedAsync(actor, item, true).ConfigureAwait(false);
+        }
+
+        var packets = SplitPackets(output.ToArray());
+        Assert.That(packets[0][3], Is.EqualTo(transformed ? 0x45 : 0x12));
+        Assert.That(packets.Count, Is.EqualTo(episode == 5 ? 13 : 1));
+        if (episode != 5)
+        {
+            return;
+        }
+
+        for (var index = 0; index < identities.Length; index++)
+        {
+            var slot = InventoryConstants.EquippableSlotsCount + index;
+            var identity = identities[index];
+            foreach (var (packetIndex, group) in new[] { (1 + index, identity.Group), (5 + index * 2, (byte)255), (6 + index * 2, identity.Group) })
+            {
+                AppearanceChangedExtended packet = packets[packetIndex].AsMemory();
+                Assert.That(packet.Header.Code, Is.EqualTo(0x25));
+                Assert.That(packet.ChangedPlayerId, Is.EqualTo(actor.GetId(observer)));
+                Assert.That(packet.ItemSlot, Is.EqualTo(slot));
+                Assert.That(packet.ItemGroup, Is.EqualTo(group));
+                Assert.That(packet.ItemNumber, Is.EqualTo(identity.Number));
+            }
+        }
+    }
+
     private static async ValueTask<Player> CreateTransformedPlayerAsync()
     {
         var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
@@ -163,6 +266,9 @@ public class NewPlayersInScopeRemoteViewTests
         var manager = new PlugInManager(null, new NullLoggerFactory(), null, null);
         manager.RegisterPlugIn<IViewPlugIn, AppearanceSerializer>();
         manager.RegisterPlugIn<IViewPlugIn, AppearanceSerializerExtended>();
+        manager.RegisterPlugIn<IViewPlugIn, AppearanceSerializerExtendedGroups>();
+        manager.RegisterPlugIn<IViewPlugIn, ItemSerializerExtended>();
+        manager.RegisterPlugIn<IViewPlugIn, ItemSerializerExtendedGroups>();
         var gameContext = new Mock<IGameServerContext>();
         gameContext.Setup(c => c.PersistenceContextProvider).Returns(new Mock<IPersistenceContextProvider>().Object);
         gameContext.Setup(c => c.Configuration).Returns(new GameConfiguration());

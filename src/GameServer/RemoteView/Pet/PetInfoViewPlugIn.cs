@@ -10,6 +10,7 @@ using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic.PlayerActions.Items;
 using MUnique.OpenMU.GameLogic.Views.Pet;
 using MUnique.OpenMU.GameServer.RemoteView;
+using MUnique.OpenMU.GameServer.RemoteView.Inventory;
 using MUnique.OpenMU.Network.Packets.ClientToServer;
 using MUnique.OpenMU.Network.Packets.ServerToClient;
 using MUnique.OpenMU.PlugIns;
@@ -39,7 +40,9 @@ public class PetInfoViewPlugIn : IPetInfoViewPlugIn
         await this._player.Connection.SendPetInfoResponseAsync(
                 DeterminePetType(petItem),
                 ConvertStorageLocation(petStorageLocation),
-                slot,
+                petStorageLocation is PetStorageLocation.Inventory or PetStorageLocation.InventoryPetSlot or PetStorageLocation.PersonalShop
+                    ? this._player.ToClientSlot(slot)
+                    : slot,
                 petItem.Level,
                 (uint)petItem.PetExperience,
                 petItem.Durability())

@@ -41,7 +41,10 @@ public class MoveItemAction
     /// <param name="toStorage">To storage.</param>
     public async ValueTask MoveItemAsync(Player player, byte fromSlot, Storages fromStorage, byte toSlot, Storages toStorage)
     {
-        if (!this.IsMoveAllowed(player, fromStorage, toStorage))
+        if (!this.IsMoveAllowed(player, fromStorage, toStorage)
+            || (!player.SupportsAdditionalEquipmentSlots
+                && ((fromStorage == Storages.Inventory && IsAdditionalEquipmentSlot(fromSlot))
+                    || (toStorage == Storages.Inventory && IsAdditionalEquipmentSlot(toSlot)))))
         {
             await player.InvokeViewPlugInAsync<IItemMoveFailedPlugIn>(p => p.ItemMoveFailedAsync(null)).ConfigureAwait(false);
             return;
@@ -55,6 +58,15 @@ public class MoveItemAction
         {
             // Item not found
             await player.InvokeViewPlugInAsync<IItemMoveFailedPlugIn>(p => p.ItemMoveFailedAsync(null)).ConfigureAwait(false);
+            return;
+        }
+
+        if (toStorage == Storages.Trade
+            && player.TradingPartner is Player partner
+            && !partner.CanRepresentItem(item))
+        {
+            await player.ShowLocalizedBlueMessageAsync("TradePartnerRequiresExpandedItemClient").ConfigureAwait(false);
+            await player.InvokeViewPlugInAsync<IItemMoveFailedPlugIn>(p => p.ItemMoveFailedAsync(item)).ConfigureAwait(false);
             return;
         }
 
@@ -169,7 +181,8 @@ public class MoveItemAction
 
     private async ValueTask<bool> MoveNormalAsync(Player player, Storages fromStorage, byte fromSlot, Storages toStorage, byte toSlot, IStorage fromItemStorage, Item item, IStorage toItemStorage)
     {
-        var wasEquipped = fromItemStorage == player.Inventory && fromSlot <= LastEquippableItemSlotIndex;
+        var wasEquipped = fromItemStorage == player.Inventory
+                          && IsEquippedSlot(fromSlot);
         await fromItemStorage.RemoveItemAsync(item).ConfigureAwait(false);
         var wasAdded = await toItemStorage.AddItemAsync(toSlot, item).ConfigureAwait(false);
         if (!wasAdded || (wasEquipped && !this.CompliesWithMapRequirements(player)))
@@ -252,7 +265,7 @@ public class MoveItemAction
                     player.Inventory,
                     (byte)(InventoryRows + (player.SelectedCharacter!.InventoryExtensions * RowsOfOneExtension)),
                     EquippableSlotsCount,
-                    (byte)(EquippableSlotsCount + player.InventorySize));
+                    player.InventorySize);
                 break;
             case Storages.PersonalStore when player.ShopStorage is not null:
                 result = new StorageInfo(
@@ -313,7 +326,7 @@ public class MoveItemAction
         }
 
         var storage = toStorage.Storage;
-        if (toStorage.Storage == player.Inventory && toSlot <= LastEquippableItemSlotIndex)
+        if (toStorage.Storage == player.Inventory && IsEquippedSlot(toSlot))
         {
             var itemDefinition = item.Definition;
             if (storage.GetItem(toSlot) != null || itemDefinition?.ItemSlot is null)
@@ -356,6 +369,11 @@ public class MoveItemAction
 
     private Movement ItemFitsAtNewLocation(Player player, Item item, byte toSlot, byte fromSlot, StorageInfo toStorage, StorageInfo fromStorage)
     {
+        if (toSlot < toStorage.StartIndex || toSlot >= toStorage.EndIndex)
+        {
+            return Movement.None;
+        }
+
         // The client renders the base vault and its extension as separate grids.
         // Validate the destination only, so items saved across the boundary by
         // older servers can still be withdrawn or moved to a valid location.

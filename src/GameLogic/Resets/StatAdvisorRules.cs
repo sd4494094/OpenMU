@@ -91,7 +91,7 @@ internal static class StatAdvisorRules
             return player.GetLocalizedMessage(nameof(PlayerMessage.StatResetNotEnabled));
         }
 
-        if (player.Inventory?.Items.Any(i => i.ItemSlot <= InventoryConstants.LastEquippableItemSlotIndex) == true)
+        if (player.Inventory?.EquippedItems.Any() == true)
         {
             return player.GetLocalizedMessage(nameof(PlayerMessage.RemoveEquipmentForStatReset));
         }
@@ -112,7 +112,7 @@ internal static class StatAdvisorRules
         }
 
         if (configuration.RequiredResetItem is { } item
-            && player.Inventory?.Items.Any(i => i.ItemSlot > InventoryConstants.LastEquippableItemSlotIndex
+            && player.Inventory?.Items.Any(i => !InventoryConstants.IsEquippedSlot(i.ItemSlot)
                 && i.Definition is { } d && d.Group == item.Group && d.Number == item.Number) != true)
         {
             return player.GetLocalizedMessage(

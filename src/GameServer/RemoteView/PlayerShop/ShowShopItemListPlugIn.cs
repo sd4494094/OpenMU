@@ -45,7 +45,9 @@ public class ShowShopItemListPlugIn : IShowShopItemListPlugIn
         var playerId = requestedPlayer.GetId(this._player);
 
         // The client can only show zen prices, so items with other prices are hidden.
-        var items = requestedPlayer.ShopStorage.Items.Where(item => item.GetStorePrice() is not { Kind: not ShopPriceKind.Zen }).ToList();
+        var items = requestedPlayer.ShopStorage.Items
+            .Where(item => this._player.CanRepresentItem(item) && item.GetStorePrice() is not { Kind: not ShopPriceKind.Zen })
+            .ToList();
         int Write()
         {
             var size = PlayerShopItemListRef.GetRequiredSize(items.Count);

@@ -7,6 +7,7 @@ namespace MUnique.OpenMU.GameServer.MessageHandler.Items;
 using System.Runtime.InteropServices;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.PlayerActions.Items;
+using MUnique.OpenMU.GameServer.RemoteView.Inventory;
 using MUnique.OpenMU.Network.Packets.ClientToServer;
 using MUnique.OpenMU.PlugIns;
 
@@ -36,7 +37,7 @@ internal class ItemRepairHandlerPlugIn : IPacketHandlerPlugIn
         }
         else
         {
-            await this._repairAction.RepairItemAsync(player, message.ItemSlot).ConfigureAwait(false);
+            await this._repairAction.RepairItemAsync(player, player.ToStorageSlot(message.ItemSlot)).ConfigureAwait(false);
         }
     }
 }

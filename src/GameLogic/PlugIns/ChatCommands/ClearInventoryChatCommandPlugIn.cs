@@ -86,9 +86,7 @@ public class ClearInventoryChatCommandPlugIn : ChatCommandPlugInBase<ClearInvent
         }
 
         var itemsToRemove = targetPlayer.Inventory.Items
-            .Where(item => item is not null &&
-                (item.ItemSlot < InventoryConstants.FirstEquippableItemSlotIndex ||
-                item.ItemSlot > InventoryConstants.LastEquippableItemSlotIndex))
+            .Where(item => !InventoryConstants.IsEquippedSlot(item.ItemSlot))
             .ToList();
         if (itemsToRemove.Count == 0)
         {

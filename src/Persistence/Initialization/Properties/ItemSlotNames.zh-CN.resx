@@ -48,4 +48,16 @@
   <data name="Wings" xml:space="preserve">
     <value>翅膀</value>
   </data>
+  <data name="MuExMount" xml:space="preserve">
+    <value>坐骑</value>
+  </data>
+  <data name="MuExFirstEarring" xml:space="preserve">
+    <value>耳环栏 1</value>
+  </data>
+  <data name="MuExSecondEarring" xml:space="preserve">
+    <value>耳环栏 2</value>
+  </data>
+  <data name="MuExFlag" xml:space="preserve">
+    <value>旗帜</value>
+  </data>
 </root>

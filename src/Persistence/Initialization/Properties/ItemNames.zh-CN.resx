@@ -2556,4 +2556,82 @@
   <data name="MuExDivineBeastSeal" xml:space="preserve">
     <value>神兽印章</value>
   </data>
+  <data name="MuExBlackWolfHorn" xml:space="preserve">
+    <value>黑狼之角</value>
+  </data>
+  <data name="MuExGhostWolfHorn" xml:space="preserve">
+    <value>幽灵狼之角</value>
+  </data>
+  <data name="MuExIceCrystalDragonSoul" xml:space="preserve">
+    <value>龙魂(冰晶)</value>
+  </data>
+  <data name="MuExCrimsonDragonSoul" xml:space="preserve">
+    <value>圣迹龙魂(赤耀)</value>
+  </data>
+  <data name="MuExWarriorMoren" xml:space="preserve">
+    <value>勇士莫仑</value>
+  </data>
+  <data name="MuExLionKingAslan" xml:space="preserve">
+    <value>狮王阿斯兰</value>
+  </data>
+  <data name="MuExShadowFoxGuardian" xml:space="preserve">
+    <value>黯狐守卫</value>
+  </data>
+  <data name="MuExCrimsonPhantom" xml:space="preserve">
+    <value>赤红魅影</value>
+  </data>
+  <data name="MuExBasaka" xml:space="preserve">
+    <value>巴萨卡</value>
+  </data>
+  <data name="MuExArtio" xml:space="preserve">
+    <value>阿尔提奥</value>
+  </data>
+  <data name="MuExClassicFlag" xml:space="preserve">
+    <value>旗帜(经典)</value>
+  </data>
+  <data name="MuExEnhancedFlag" xml:space="preserve">
+    <value>旗帜(强化)</value>
+  </data>
+  <data name="MuExErinnysSorrow" xml:space="preserve">
+    <value>艾利尼斯之殇</value>
+  </data>
+  <data name="MuExStyxSpirit" xml:space="preserve">
+    <value>斯提克斯之灵</value>
+  </data>
+  <data name="MuExHorusShadow" xml:space="preserve">
+    <value>赫鲁斯之影</value>
+  </data>
+  <data name="MuExCrimsonMoon" xml:space="preserve">
+    <value>绯红之月</value>
+  </data>
+  <data name="MuExFlameOfOrder" xml:space="preserve">
+    <value>秩序之焰</value>
+  </data>
+  <data name="MuExPowerOfFate" xml:space="preserve">
+    <value>命运之力</value>
+  </data>
+  <data name="MuExLeftJadeEarring" xml:space="preserve">
+    <value>翡翠耳环(左)</value>
+  </data>
+  <data name="MuExErinnysWrath" xml:space="preserve">
+    <value>艾利尼斯之怒</value>
+  </data>
+  <data name="MuExStyxTear" xml:space="preserve">
+    <value>斯提克斯之泪</value>
+  </data>
+  <data name="MuExHorusMark" xml:space="preserve">
+    <value>赫鲁斯之痕</value>
+  </data>
+  <data name="MuExForgottenStar" xml:space="preserve">
+    <value>遗忘之星</value>
+  </data>
+  <data name="MuExSourceOfOrder" xml:space="preserve">
+    <value>秩序之源</value>
+  </data>
+  <data name="MuExSpiritOfFate" xml:space="preserve">
+    <value>命运之灵</value>
+  </data>
+  <data name="MuExRightJadeEarring" xml:space="preserve">
+    <value>翡翠耳环(右)</value>
+  </data>
 </root>

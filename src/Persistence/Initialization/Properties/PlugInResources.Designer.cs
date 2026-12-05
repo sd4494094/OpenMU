@@ -1343,5 +1343,22 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
                 return ResourceManager.GetString("AddMuExFactoryMaterials_Name", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Describes the MuEx additional equipment update.
+        /// </summary>
+        public static string AddMuExAdditionalEquipment_Description {
+            get {
+                return ResourceManager.GetString("AddMuExAdditionalEquipment_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Gets the name of the MuEx additional equipment update.
+        /// </summary>
+        public static string AddMuExAdditionalEquipment_Name {
+            get {
+                return ResourceManager.GetString("AddMuExAdditionalEquipment_Name", resourceCulture);
+            }
+        }
     }
 }

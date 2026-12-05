@@ -9,6 +9,7 @@ using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.PlayerActions.Items;
 using MUnique.OpenMU.GameServer;
 using MUnique.OpenMU.GameServer.MessageHandler;
+using MUnique.OpenMU.GameServer.RemoteView.Inventory;
 using MUnique.OpenMU.Network.Packets.ClientToServer;
 using MUnique.OpenMU.Network.PlugIns;
 using MUnique.OpenMU.PlugIns;
@@ -34,7 +35,14 @@ internal class PetInfoRequestHandlerPlugIn : IPacketHandlerPlugIn
     public async ValueTask HandlePacketAsync(Player player, Memory<byte> packet)
     {
         PetInfoRequest message = packet;
-        await this._requestAction.RequestPetInfoAsync(player, message.ItemSlot, ConvertStorageLocation(message.Storage)).ConfigureAwait(false);
+        var storage = ConvertStorageLocation(message.Storage);
+        var slot = storage switch
+        {
+            PetStorageLocation.Inventory or PetStorageLocation.InventoryPetSlot => player.ToStorageSlot(message.ItemSlot),
+            PetStorageLocation.PersonalShop => player.ToStorageSlot(message.ItemSlot, Storages.PersonalStore),
+            _ => message.ItemSlot,
+        };
+        await this._requestAction.RequestPetInfoAsync(player, slot, storage).ConfigureAwait(false);
     }
 
     private static PetStorageLocation ConvertStorageLocation(StorageType location)

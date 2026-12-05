@@ -549,4 +549,10 @@
   <data name="SetMuExIllusionTicketSize_Description" xml:space="preserve">
     <value>为使用 MuEx 客户端物品目录的服务器，将幻影教凭证 (13,51) 的占格调整为 2×2。</value>
   </data>
+  <data name="AddMuExAdditionalEquipment_Name" xml:space="preserve">
+    <value>添加 MuEx 扩展装备</value>
+  </data>
+  <data name="AddMuExAdditionalEquipment_Description" xml:space="preserve">
+    <value>添加 20406 坐骑、耳环和旗帜定义。穿戴等级、附加效果及发放方式需另行配置。</value>
+  </data>
 </root>

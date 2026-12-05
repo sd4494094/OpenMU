@@ -9,6 +9,7 @@ using System.Buffers.Binary;
 using System.Net;
 using Microsoft.Extensions.Logging;
 using MUnique.OpenMU.DataModel.Configuration;
+using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.Views;
 using MUnique.OpenMU.GameLogic.Views.World;
@@ -103,6 +104,14 @@ public class RemotePlayer : Player, IClientVersionProvider, IHasIpAddress
 
     /// <inheritdoc />
     protected override bool IsPlayerStoreOpeningAfterEnterSupported => this.ClientVersion.Season > 100;
+
+    /// <inheritdoc />
+    public override bool CanRepresentItem(Item item)
+        => item.Definition is not { Group: >= 16 }
+           || this.ViewPlugIns.GetPlugIn<IItemSerializer>() is ItemSerializerExtendedGroups;
+
+    /// <inheritdoc />
+    public override bool SupportsAdditionalEquipmentSlots => this.ClientVersion == AdditionalEquipmentNetworkEncryptionFactoryPlugIn.Version;
 
     /// <inheritdoc />
     protected override ICustomPlugInContainer<IViewPlugIn> CreateViewPlugInContainer()

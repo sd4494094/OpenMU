@@ -5,6 +5,7 @@
 namespace MUnique.OpenMU.GameServer.RemoteView.World;
 
 using System.Runtime.InteropServices;
+using MUnique.OpenMU.DataModel;
 using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.Views;
@@ -34,7 +35,8 @@ public class AppearanceChangedPlugIn : IAppearanceChangedPlugIn
     public async ValueTask AppearanceChangedAsync(Player changedPlayer, Item item, bool isEquipped)
     {
         var connection = this._player.Connection;
-        if (connection is null || changedPlayer.Inventory is not { } inventory)
+        if (connection is null || changedPlayer.Inventory is not { } inventory
+            || InventoryConstants.IsAdditionalEquipmentSlot(item.ItemSlot))
         {
             return;
         }
@@ -49,7 +51,7 @@ public class AppearanceChangedPlugIn : IAppearanceChangedPlugIn
                 ChangedPlayerId = changedPlayer.GetId(this._player),
             };
 
-            if (inventory!.EquippedItems.Contains(item))
+            if (item.Definition is not { Group: >= 16 } && inventory!.EquippedItems.Contains(item))
             {
                 itemSerializer.SerializeItem(packet.ItemData, item);
             }

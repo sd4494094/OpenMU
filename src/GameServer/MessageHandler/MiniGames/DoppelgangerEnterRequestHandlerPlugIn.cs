@@ -9,6 +9,7 @@ using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.PlayerActions.MiniGames;
 using MUnique.OpenMU.GameServer.MessageHandler.MuHelper;
+using MUnique.OpenMU.GameServer.RemoteView.Inventory;
 using MUnique.OpenMU.Network.Packets.ClientToServer;
 using MUnique.OpenMU.PlugIns;
 
@@ -41,7 +42,7 @@ internal class DoppelgangerEnterRequestHandlerPlugIn : ISubPacketHandlerPlugIn
         }
 
         DoppelgangerEnterRequest request = packet;
-        await this._enterAction.TryEnterAsync(player, request.TicketItemSlot).ConfigureAwait(false);
+        await this._enterAction.TryEnterAsync(player, player.ToStorageSlot(request.TicketItemSlot)).ConfigureAwait(false);
 
         if (player.CurrentMiniGame is not null)
         {

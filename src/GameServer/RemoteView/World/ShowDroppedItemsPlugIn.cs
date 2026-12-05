@@ -36,22 +36,26 @@ public class ShowDroppedItemsPlugIn : IShowDroppedItemsPlugIn
             return;
         }
 
-        int itemCount = droppedItems.Count();
+        var itemSerializer = this._player.ItemSerializer;
+        var visibleItems = droppedItems.Where(drop => this._player.CanRepresentItem(drop.Item)).ToList();
+        if (visibleItems.Count == 0)
+        {
+            return;
+        }
+
         int Write()
         {
-            var itemSerializer = this._player.ItemSerializer;
             var droppedItemLength = ItemsDroppedRef.DroppedItemRef.GetRequiredSize(itemSerializer.NeededSpace);
-            var size = ItemsDroppedRef.GetRequiredSize(itemCount, droppedItemLength);
+            var size = ItemsDroppedRef.GetRequiredSize(visibleItems.Count, droppedItemLength);
             var span = connection.Output.GetSpan(size)[..size];
             var packet = new ItemsDroppedRef(span)
             {
-                ItemCount = (byte)itemCount,
+                ItemCount = (byte)visibleItems.Count,
             };
 
             int headerSize = ItemsDroppedRef.GetRequiredSize(0, 0);
             int actualSize = headerSize;
-            int i = 0;
-            foreach (var item in droppedItems)
+            foreach (var item in visibleItems)
             {
                 var itemBlock = new ItemsDroppedRef.DroppedItemRef(span[actualSize..]);
                 itemBlock.Id = item.Id;
@@ -64,7 +68,6 @@ public class ShowDroppedItemsPlugIn : IShowDroppedItemsPlugIn
                 itemBlock.PositionY = item.Position.Y;
                 var itemSize = itemSerializer.SerializeItem(itemBlock.ItemData, item.Item);
                 actualSize += ItemsDroppedRef.DroppedItemRef.GetRequiredSize(itemSize);
-                i++;
             }
 
             span.Slice(0, actualSize).SetPacketSize();

@@ -5,6 +5,8 @@
 namespace MUnique.OpenMU.GameServer.RemoteView.World;
 
 using System.Runtime.InteropServices;
+using MUnique.OpenMU.DataModel;
+using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.GameLogic.Views;
@@ -59,7 +61,10 @@ public class NewPlayersInScopeExtendedPlugIn : NewPlayersInScopePlugIn, INewPlay
 
             var requiredSize = AddCharacterToScopeExtendedRef.GetRequiredSize(appearanceSerializer.NeededSpace + activeEffects.Length + 1);
 
-            var span = connection.Output.GetSpan(requiredSize)[..requiredSize];
+            var additionalEquipment = this.GetAdditionalEquipment(newPlayer);
+            var size = requiredSize + additionalEquipment.Length * AppearanceChangedExtendedRef.Length;
+            var buffer = connection.Output.GetSpan(size)[..size];
+            var span = buffer[..requiredSize];
             var packet = new AddCharacterToScopeExtendedRef(span);
 
             packet.Id = newPlayer.GetId(this.Player);
@@ -97,7 +102,8 @@ public class NewPlayersInScopeExtendedPlugIn : NewPlayersInScopePlugIn, INewPlay
                 packet.AppearanceAndEffects[effectsStartIndex + 1 + e] = activeEffects[e];
             }
 
-            return span.Length;
+            this.WriteAdditionalEquipment(buffer[requiredSize..], newPlayer, additionalEquipment);
+            return size;
         }
 
         await connection.SendAsync(Write).ConfigureAwait(false);
@@ -124,7 +130,10 @@ public class NewPlayersInScopeExtendedPlugIn : NewPlayersInScopePlugIn, INewPlay
             var activeEffects = newPlayer.MagicEffectList.VisibleEffects;
             var requiredSize = AddTransformedCharacterToScopeExtendedRef.GetRequiredSize(appearanceSerializer.NeededSpace + activeEffects.Count + 1);
 
-            var span = connection.Output.GetSpan(requiredSize)[..requiredSize];
+            var additionalEquipment = this.GetAdditionalEquipment(newPlayer);
+            var size = requiredSize + additionalEquipment.Length * AppearanceChangedExtendedRef.Length;
+            var buffer = connection.Output.GetSpan(size)[..size];
+            var span = buffer[..requiredSize];
             var packet = new AddTransformedCharacterToScopeExtendedRef(span);
 
             packet.Id = newPlayer.GetId(this.Player);
@@ -160,9 +169,24 @@ public class NewPlayersInScopeExtendedPlugIn : NewPlayersInScopePlugIn, INewPlay
                 packet.AppearanceAndEffects[effectsStartIndex + 1 + e] = (byte)activeEffects[e].Id;
             }
 
-            return span.Length;
+            this.WriteAdditionalEquipment(buffer[requiredSize..], newPlayer, additionalEquipment);
+            return size;
         }
 
         await connection.SendAsync(Write).ConfigureAwait(false);
+    }
+
+    private Item[] GetAdditionalEquipment(Player newPlayer)
+        => this.Player.SupportsAdditionalEquipmentSlots && newPlayer.Inventory is { } inventory
+            ? inventory.EquippedItems.Where(item => InventoryConstants.IsAdditionalEquipmentSlot(item.ItemSlot)).ToArray()
+            : [];
+
+    private void WriteAdditionalEquipment(Span<byte> target, Player newPlayer, Item[] items)
+    {
+        foreach (var item in items)
+        {
+            AppearanceChangedExtendedPlugIn.WritePacket(target, this.Player, newPlayer, item, true);
+            target = target[AppearanceChangedExtendedRef.Length..];
+        }
     }
 }

@@ -181,6 +181,12 @@ public class PickupItemAction
 
     private static async ValueTask<(bool Success, Item? StackTarget)> TryPickupItemAsync(Player player, DroppedItem droppedItem)
     {
+        if (!player.CanRepresentItem(droppedItem.Item))
+        {
+            LogRefusal(player, droppedItem, "the client cannot represent the item");
+            return (false, null);
+        }
+
         if (!CanPickup(player, droppedItem))
         {
             LogRefusal(player, droppedItem, GetDistanceOrDeathReason(player));

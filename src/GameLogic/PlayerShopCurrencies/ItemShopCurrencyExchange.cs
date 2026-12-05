@@ -178,7 +178,7 @@ public sealed class ItemShopCurrencyExchange : IShopCurrencyExchange
         var rows = new List<(Item Item, int Pieces)>();
         foreach (var item in inventory.Items)
         {
-            if (item.ItemSlot < InventoryConstants.EquippableSlotsCount
+            if (InventoryConstants.IsEquippedSlot(item.ItemSlot)
                 || item.Definition is not { IsTradable: true } definition
                 || item.ItemOptions.Any()
                 || item.ItemSetGroups.Any())

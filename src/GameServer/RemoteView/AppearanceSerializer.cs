@@ -114,7 +114,8 @@ public class AppearanceSerializer : IAppearanceSerializer
         ItemAppearance?[] itemArray = new ItemAppearance[InventoryConstants.EquippableSlotsCount];
         for (byte i = 0; i < itemArray.Length; i++)
         {
-            itemArray[i] = appearanceData.EquippedItems.FirstOrDefault(item => item.ItemSlot == i);
+            itemArray[i] = appearanceData.EquippedItems.FirstOrDefault(item =>
+                item.ItemSlot == i && item.Definition is not { Group: >= 16 });
         }
 
         if (appearanceData.CharacterClass is not null)

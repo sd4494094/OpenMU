@@ -8,6 +8,7 @@ using System.ComponentModel;
 using System.Runtime.InteropServices;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.PlayerActions.Items;
+using MUnique.OpenMU.GameServer.RemoteView.Inventory;
 using MUnique.OpenMU.Network.Packets.ClientToServer;
 using MUnique.OpenMU.PlugIns;
 
@@ -42,7 +43,7 @@ internal class JewelMixHandlerPlugIn : IPacketHandlerPlugIn
                 await this._mixAction.StackItemsAsync(player, (byte)message.Item, GetStackSize(message.MixingStackSize)).ConfigureAwait(false);
                 break;
             case LahapJewelMixRequest.MixType.Unmix:
-                await this._mixAction.UnstackItemsAsync(player, (byte)message.Item, message.UnmixingSourceSlot).ConfigureAwait(false);
+                await this._mixAction.UnstackItemsAsync(player, (byte)message.Item, player.ToStorageSlot(message.UnmixingSourceSlot)).ConfigureAwait(false);
                 break;
             default:
                 throw new ArgumentException($"The mix operation {message.Operation} is unknown.");

@@ -415,6 +415,101 @@ public class MoveItemActionTests
     }
 
     /// <summary>
+    /// Verifies that additional equipment survives a relogin alongside the old backpack and shop slots.
+    /// </summary>
+    /// <param name="index">The index within the additional equipment slots.</param>
+    [TestCase(0)]
+    [TestCase(1)]
+    [TestCase(2)]
+    [TestCase(3)]
+    public async ValueTask AdditionalEquipmentPreservesBackpackAndShopAcrossReloginAsync(int index)
+    {
+        await using var player = await CreateTestPlayerAsync().ConfigureAwait(false);
+        var character = player.SelectedCharacter!;
+        var equipmentSlot = (byte)(InventoryConstants.FirstAdditionalEquipmentSlot + index);
+        var wrongEquipmentSlot = (byte)(InventoryConstants.FirstAdditionalEquipmentSlot + ((index + 1) % 4));
+        var backpackSlot = InventoryConstants.EquippableSlotsCount;
+        var shopSlot = (byte)(InventoryConstants.FirstStoreItemSlotIndex + InventoryConstants.StoreSize - 1);
+        var definition = CreateFlyingWingsDefinition();
+        definition.ItemSlot!.ItemSlots.Clear();
+        definition.ItemSlot.ItemSlots.Add(equipmentSlot);
+        Mock.Get(definition).Setup(d => d.Requirements).Returns(new List<AttributeRequirement>());
+        Mock.Get(definition).Setup(d => d.QualifiedCharacters).Returns(new List<CharacterClass> { character.CharacterClass! });
+        var equipment = CreateItem(definition, 20);
+        var firstBackpackItem = CreateItem(CreateDefinition(), 1);
+        var shopItem = CreateItem(CreateDefinition(), 1);
+        var action = new MoveItemAction();
+
+        Assert.That(await player.Inventory!.AddItemAsync(backpackSlot, firstBackpackItem).ConfigureAwait(false), Is.True);
+        Assert.That(await player.Inventory.AddItemAsync(20, equipment).ConfigureAwait(false), Is.True);
+        Assert.That(await player.ShopStorage!.AddItemAsync(shopSlot, shopItem).ConfigureAwait(false), Is.True);
+        Assert.That(player.Inventory.FreeSlots, Does.Not.Contain(equipmentSlot));
+        await action.MoveItemAsync(player, 20, Storages.Inventory, wrongEquipmentSlot, Storages.Inventory).ConfigureAwait(false);
+        Assert.That(player.Inventory.GetItem(20), Is.SameAs(equipment));
+
+        await action.MoveItemAsync(player, 20, Storages.Inventory, equipmentSlot, Storages.Inventory).ConfigureAwait(false);
+        Assert.That(player.Inventory.GetItem(equipmentSlot), Is.SameAs(equipment));
+        Assert.That(player.Inventory.EquippedItems, Does.Contain(equipment));
+        Assert.That(player.Attributes![Stats.CanFly], Is.EqualTo(1));
+        Assert.That(player.Inventory.ItemStorage.Items, Does.Contain(equipment));
+        Assert.That(player.ShopStorage.Items, Does.Not.Contain(equipment));
+        var backup = new BackupItemStorage(player.Inventory.ItemStorage);
+        Assert.That(backup.Items, Does.Contain(equipment));
+
+        await player.RemoveFromGameAsync().ConfigureAwait(false);
+        await player.SetSelectedCharacterAsync(character).ConfigureAwait(false);
+        Assert.That(player.Inventory!.GetItem(equipmentSlot), Is.SameAs(equipment));
+        Assert.That(player.Inventory.GetItem(backpackSlot), Is.SameAs(firstBackpackItem));
+        Assert.That(player.ShopStorage!.GetItem(shopSlot), Is.SameAs(shopItem));
+        Assert.That(player.Attributes![Stats.CanFly], Is.EqualTo(1));
+
+        await action.MoveItemAsync(player, equipmentSlot, Storages.Inventory, backpackSlot, Storages.Inventory).ConfigureAwait(false);
+        Assert.That(player.Inventory.GetItem(equipmentSlot), Is.SameAs(equipment));
+        Assert.That(player.Inventory.GetItem(backpackSlot), Is.SameAs(firstBackpackItem));
+        await action.MoveItemAsync(player, equipmentSlot, Storages.Inventory, 20, Storages.Inventory).ConfigureAwait(false);
+        Assert.That(player.Inventory.GetItem(equipmentSlot), Is.Null);
+        Assert.That(player.Inventory.GetItem(20), Is.SameAs(equipment));
+        Assert.That(player.Attributes![Stats.CanFly], Is.EqualTo(0));
+    }
+
+    /// <summary>
+    /// Verifies the additional equipment requirement against the player's total level.
+    /// </summary>
+    /// <param name="totalLevel">The player's total level.</param>
+    /// <param name="equipped">Whether the item should be equipped.</param>
+    [TestCase(499, false)]
+    [TestCase(500, true)]
+    [TestCase(501, true)]
+    public async ValueTask AdditionalEquipmentChecksTotalLevelAsync(int totalLevel, bool equipped)
+    {
+        await using var player = await CreateTestPlayerAsync().ConfigureAwait(false);
+        var definitionMock = new Mock<ItemDefinition>();
+        definitionMock.SetupAllProperties();
+        definitionMock.Setup(d => d.QualifiedCharacters).Returns(new List<CharacterClass>());
+        definitionMock.Setup(d => d.Requirements).Returns(new List<AttributeRequirement>());
+        var definition = definitionMock.Object;
+        var slotType = new Mock<ItemSlotType>();
+        slotType.Setup(s => s.ItemSlots).Returns(new List<int> { InventoryConstants.FirstAdditionalEquipmentSlot });
+        definition.ItemSlot = slotType.Object;
+        definition.QualifiedCharacters.Add(player.SelectedCharacter!.CharacterClass!);
+        definition.Requirements.Add(new AttributeRequirement
+        {
+            Attribute = Stats.TotalLevel,
+            MinimumValue = 500,
+        });
+        var item = CreateItem(definition, 1);
+        const byte sourceSlot = 20;
+        var equipmentSlot = InventoryConstants.FirstAdditionalEquipmentSlot;
+        player.Attributes!.AddElement(new SimpleElement(totalLevel, AggregateType.AddRaw), Stats.TotalLevel);
+        await player.Inventory!.AddItemAsync(sourceSlot, item).ConfigureAwait(false);
+
+        await new MoveItemAction().MoveItemAsync(player, sourceSlot, Storages.Inventory, equipmentSlot, Storages.Inventory).ConfigureAwait(false);
+
+        Assert.That(player.Inventory.GetItem(equipmentSlot) is not null, Is.EqualTo(equipped));
+        Assert.That(player.Inventory.GetItem(sourceSlot) is not null, Is.EqualTo(!equipped));
+    }
+
+    /// <summary>
     /// Verifies that a configured restriction applies only to offhand equipment moves.
     /// </summary>
     /// <param name="classNumber">The player's character class number.</param>

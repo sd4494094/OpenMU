@@ -7,6 +7,7 @@ namespace MUnique.OpenMU.GameServer.MessageHandler.MuHelper;
 using System.Runtime.InteropServices;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.PlayerActions.Items;
+using MUnique.OpenMU.GameServer.RemoteView.Inventory;
 using MUnique.OpenMU.Network.Packets.ClientToServer;
 using MUnique.OpenMU.Network.PlugIns;
 using MUnique.OpenMU.PlugIns;
@@ -38,6 +39,6 @@ internal class InventoryItemEquipRequestHandlerPlugIn : ISubPacketHandlerPlugIn
         }
 
         InventoryItemEquipRequest request = packet;
-        return this._action.EquipAsync(player, request.InventorySlot, request.Value);
+        return this._action.EquipAsync(player, player.ToStorageSlot(request.InventorySlot), request.Value);
     }
 }

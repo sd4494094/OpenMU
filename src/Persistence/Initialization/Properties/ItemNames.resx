@@ -2556,4 +2556,82 @@
   <data name="MuExDivineBeastSeal" xml:space="preserve">
     <value>Divine Beast Seal</value>
   </data>
+  <data name="MuExBlackWolfHorn" xml:space="preserve">
+    <value>Horn of the Black Wolf</value>
+  </data>
+  <data name="MuExGhostWolfHorn" xml:space="preserve">
+    <value>Horn of the Ghost Wolf</value>
+  </data>
+  <data name="MuExIceCrystalDragonSoul" xml:space="preserve">
+    <value>Dragon Soul (Ice Crystal)</value>
+  </data>
+  <data name="MuExCrimsonDragonSoul" xml:space="preserve">
+    <value>Sacred Dragon Soul (Crimson Radiance)</value>
+  </data>
+  <data name="MuExWarriorMoren" xml:space="preserve">
+    <value>Moren the Warrior</value>
+  </data>
+  <data name="MuExLionKingAslan" xml:space="preserve">
+    <value>Aslan the Lion King</value>
+  </data>
+  <data name="MuExShadowFoxGuardian" xml:space="preserve">
+    <value>Shadow Fox Guardian</value>
+  </data>
+  <data name="MuExCrimsonPhantom" xml:space="preserve">
+    <value>Crimson Phantom</value>
+  </data>
+  <data name="MuExBasaka" xml:space="preserve">
+    <value>Basaka</value>
+  </data>
+  <data name="MuExArtio" xml:space="preserve">
+    <value>Artio</value>
+  </data>
+  <data name="MuExClassicFlag" xml:space="preserve">
+    <value>Flag (Classic)</value>
+  </data>
+  <data name="MuExEnhancedFlag" xml:space="preserve">
+    <value>Flag (Enhanced)</value>
+  </data>
+  <data name="MuExErinnysSorrow" xml:space="preserve">
+    <value>Sorrow of Erinys</value>
+  </data>
+  <data name="MuExStyxSpirit" xml:space="preserve">
+    <value>Spirit of Styx</value>
+  </data>
+  <data name="MuExHorusShadow" xml:space="preserve">
+    <value>Shadow of Horus</value>
+  </data>
+  <data name="MuExCrimsonMoon" xml:space="preserve">
+    <value>Crimson Moon</value>
+  </data>
+  <data name="MuExFlameOfOrder" xml:space="preserve">
+    <value>Flame of Order</value>
+  </data>
+  <data name="MuExPowerOfFate" xml:space="preserve">
+    <value>Power of Fate</value>
+  </data>
+  <data name="MuExLeftJadeEarring" xml:space="preserve">
+    <value>Jade Earring (Left)</value>
+  </data>
+  <data name="MuExErinnysWrath" xml:space="preserve">
+    <value>Wrath of Erinys</value>
+  </data>
+  <data name="MuExStyxTear" xml:space="preserve">
+    <value>Tear of Styx</value>
+  </data>
+  <data name="MuExHorusMark" xml:space="preserve">
+    <value>Mark of Horus</value>
+  </data>
+  <data name="MuExForgottenStar" xml:space="preserve">
+    <value>Forgotten Star</value>
+  </data>
+  <data name="MuExSourceOfOrder" xml:space="preserve">
+    <value>Source of Order</value>
+  </data>
+  <data name="MuExSpiritOfFate" xml:space="preserve">
+    <value>Spirit of Fate</value>
+  </data>
+  <data name="MuExRightJadeEarring" xml:space="preserve">
+    <value>Jade Earring (Right)</value>
+  </data>
 </root>

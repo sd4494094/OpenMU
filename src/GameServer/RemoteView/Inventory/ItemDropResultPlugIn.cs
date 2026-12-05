@@ -28,6 +28,6 @@ public class ItemDropResultPlugIn : IItemDropResultPlugIn
     /// <inheritdoc/>
     public async ValueTask ItemDropResultAsync(byte slot, bool success)
     {
-        await this._player.Connection.SendItemDropResponseAsync(success, slot).ConfigureAwait(false);
+        await this._player.Connection.SendItemDropResponseAsync(success, this._player.ToClientSlot(slot)).ConfigureAwait(false);
     }
 }

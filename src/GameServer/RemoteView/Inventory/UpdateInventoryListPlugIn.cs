@@ -65,7 +65,13 @@ public class UpdateInventoryListPlugIn : IUpdateInventoryListPlugIn
                     continue;
                 }
 
-                if (!seenSlots.Add(item.ItemSlot))
+                var clientSlot = this._player.ToClientSlot(item.ItemSlot);
+                if (clientSlot == byte.MaxValue && this._player.SupportsAdditionalEquipmentSlots)
+                {
+                    continue;
+                }
+
+                if (!seenSlots.Add(clientSlot))
                 {
                     this._player.Logger.LogWarning(
                         "Duplicate item slot {Slot} detected in inventory list update for player {Player}. Skipping item {Item}.",
@@ -76,7 +82,7 @@ public class UpdateInventoryListPlugIn : IUpdateInventoryListPlugIn
                 }
 
                 var storedItem = new StoredItemRef(span[actualSize..]);
-                storedItem.ItemSlot = item.ItemSlot;
+                storedItem.ItemSlot = clientSlot;
                 var itemSize = itemSerializer.SerializeItem(storedItem.ItemData, item);
                 actualSize += StoredItemRef.GetRequiredSize(itemSize);
                 packet.ItemCount++;

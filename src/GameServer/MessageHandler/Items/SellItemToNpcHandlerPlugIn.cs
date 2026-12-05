@@ -7,6 +7,7 @@ namespace MUnique.OpenMU.GameServer.MessageHandler.Items;
 using System.Runtime.InteropServices;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.PlayerActions.Items;
+using MUnique.OpenMU.GameServer.RemoteView.Inventory;
 using MUnique.OpenMU.Network.Packets.ClientToServer;
 using MUnique.OpenMU.PlugIns;
 
@@ -30,6 +31,6 @@ internal class SellItemToNpcHandlerPlugIn : IPacketHandlerPlugIn
     public async ValueTask HandlePacketAsync(Player player, Memory<byte> packet)
     {
         SellItemToNpcRequest message = packet;
-        await this._sellAction.SellItemAsync(player, message.ItemSlot).ConfigureAwait(false);
+        await this._sellAction.SellItemAsync(player, player.ToStorageSlot(message.ItemSlot)).ConfigureAwait(false);
     }
 }

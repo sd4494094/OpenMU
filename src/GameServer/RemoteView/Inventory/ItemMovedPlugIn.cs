@@ -52,7 +52,7 @@ public class ItemMovedPlugIn : IItemMovedPlugIn
             var message = new ItemMovedRef(span)
             {
                 TargetStorageType = targetStorage,
-                TargetSlot = toSlot,
+                TargetSlot = storage is Storages.Inventory or Storages.PersonalStore ? this._player.ToClientSlot(toSlot) : toSlot,
             };
             var itemSize = itemSerializer.SerializeItem(message.ItemData, item);
 

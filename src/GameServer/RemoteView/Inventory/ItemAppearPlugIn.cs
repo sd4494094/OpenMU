@@ -43,7 +43,7 @@ public class ItemAppearPlugIn : IItemAppearPlugIn
             var span = connection.Output.GetSpan(size)[..size];
             var packet = new ItemAddedToInventoryRef(span)
             {
-                InventorySlot = newItem.ItemSlot,
+                InventorySlot = this._player.ToClientSlot(newItem.ItemSlot),
             };
             var itemSize = itemSerializer.SerializeItem(packet.ItemData, newItem);
 

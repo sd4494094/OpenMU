@@ -24,7 +24,8 @@ public class AppearanceSerializerExtended : IAppearanceSerializer
     /// <summary>
     /// A cache which holds the results of the serializer.
     /// </summary>
-    private static readonly ConcurrentDictionary<IAppearanceData, byte[]> Cache = new();
+    private static readonly ConcurrentDictionary<IAppearanceData, byte[]> RegularCache = new();
+    private static readonly ConcurrentDictionary<IAppearanceData, byte[]> ExpandedCache = new();
 
     /// <inheritdoc/>
     public int NeededSpace => 27;
@@ -32,7 +33,7 @@ public class AppearanceSerializerExtended : IAppearanceSerializer
     /// <inheritdoc/>
     public void InvalidateCache(IAppearanceData appearance)
     {
-        Cache.TryRemove(appearance, out _);
+        this.Cache.TryRemove(appearance, out _);
         appearance.AppearanceChanged -= this.OnAppearanceOfAppearanceChanged;
     }
 
@@ -44,7 +45,7 @@ public class AppearanceSerializerExtended : IAppearanceSerializer
             throw new ArgumentException($"Target span too small. Actual size: {target.Length}; Required: {this.NeededSpace}.", nameof(target));
         }
 
-        if (useCache && Cache.TryGetValue(appearance, out var cached))
+        if (useCache && this.Cache.TryGetValue(appearance, out var cached))
         {
             cached.CopyTo(target);
         }
@@ -54,13 +55,18 @@ public class AppearanceSerializerExtended : IAppearanceSerializer
             if (useCache)
             {
                 var cacheEntry = target.Slice(0, this.NeededSpace).ToArray();
-                if (Cache.TryAdd(appearance, cacheEntry))
+                if (this.Cache.TryAdd(appearance, cacheEntry))
                 {
                     appearance.AppearanceChanged += this.OnAppearanceOfAppearanceChanged;
                 }
             }
         }
     }
+
+    /// <summary>Gets a value indicating whether the identity supports 32 item groups.</summary>
+    protected virtual bool SupportsExpandedGroups => false;
+
+    private ConcurrentDictionary<IAppearanceData, byte[]> Cache => this.SupportsExpandedGroups ? ExpandedCache : RegularCache;
 
     private void OnAppearanceOfAppearanceChanged(object? sender, EventArgs args)
     {
@@ -72,7 +78,8 @@ public class AppearanceSerializerExtended : IAppearanceSerializer
         var itemArray = new ItemAppearance?[InventoryConstants.EquippableSlotsCount];
         for (byte i = 0; i < itemArray.Length; i++)
         {
-            itemArray[i] = appearanceData.EquippedItems.FirstOrDefault(item => item.ItemSlot == i);
+            itemArray[i] = appearanceData.EquippedItems.FirstOrDefault(item =>
+                item.ItemSlot == i && (this.SupportsExpandedGroups || item.Definition is not { Group: >= 16 }));
         }
 
         if (appearanceData.CharacterClass is not null)
@@ -103,7 +110,7 @@ public class AppearanceSerializerExtended : IAppearanceSerializer
         this.SetUnshinyItem(items[23..25], itemArray[InventoryConstants.PetSlot]);
 
         var pet = itemArray[InventoryConstants.PetSlot];
-        if (pet is not null)
+        if (pet is not null && (!this.SupportsExpandedGroups || pet.Definition is { Group: 13, Number: 37 }))
         {
             if (pet.VisibleOptions.Contains(ItemOptionTypes.BlackFenrir))
             {
@@ -130,6 +137,10 @@ public class AppearanceSerializerExtended : IAppearanceSerializer
             unshinyItem.Group = 0xF;
             unshinyItem.Number = 0xFFF;
         }
+        else if (this.SupportsExpandedGroups)
+        {
+            ExpandedItemIdentity.Write(data, item.Definition.Group, item.Definition.Number);
+        }
         else
         {
             unshinyItem.Group = item.Definition.Group;
@@ -150,8 +161,16 @@ public class AppearanceSerializerExtended : IAppearanceSerializer
         }
         else
         {
-            shinyItem.Group = item.Definition.Group;
-            shinyItem.Number = (ushort)item.Definition.Number;
+            if (this.SupportsExpandedGroups)
+            {
+                ExpandedItemIdentity.Write(data, item.Definition.Group, item.Definition.Number);
+            }
+            else
+            {
+                shinyItem.Group = item.Definition.Group;
+                shinyItem.Number = (ushort)item.Definition.Number;
+            }
+
             shinyItem.GlowLevel = item.GetGlowLevel();
             shinyItem.IsExcellent = this.IsExcellent(item);
             shinyItem.IsAncient = this.IsAncient(item);

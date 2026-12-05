@@ -10,6 +10,17 @@ namespace MUnique.OpenMU.DataModel;
 public static class InventoryConstants
 {
     /// <summary>
+    /// First persisted slot for equipment worn outside the original equipment range.
+    /// </summary>
+    /// <remarks>Keep the existing backpack and personal store addresses intact.</remarks>
+    public const byte FirstAdditionalEquipmentSlot = 236;
+
+    /// <summary>
+    /// The number of additional equipment slots.
+    /// </summary>
+    public const byte AdditionalEquipmentSlotCount = 4;
+
+    /// <summary>
     /// The first equippable item slot index.
     /// </summary>
     public static readonly byte FirstEquippableItemSlotIndex = 0;
@@ -161,6 +172,22 @@ public static class InventoryConstants
     /// The number of warehouse item slots.
     /// </summary>
     public static readonly byte WarehouseSize = (byte)(WarehouseRows * RowSize);
+
+    /// <summary>
+    /// Checks whether a persisted inventory slot belongs to the additional equipment.
+    /// </summary>
+    /// <param name="slot">The persisted inventory slot.</param>
+    /// <returns>Whether the slot is an additional equipment slot.</returns>
+    public static bool IsAdditionalEquipmentSlot(byte slot)
+        => slot >= FirstAdditionalEquipmentSlot && slot < FirstAdditionalEquipmentSlot + AdditionalEquipmentSlotCount;
+
+    /// <summary>
+    /// Checks whether a persisted inventory slot is reserved for equipment.
+    /// </summary>
+    /// <param name="slot">The persisted inventory slot.</param>
+    /// <returns>Whether the slot is an equipment slot.</returns>
+    public static bool IsEquippedSlot(byte slot)
+        => slot <= LastEquippableItemSlotIndex || IsAdditionalEquipmentSlot(slot);
 
     /// <summary>
     /// Gets the size of the inventory with the specified number of extensions.

@@ -532,4 +532,10 @@
   <data name="SetMuExIllusionTicketSize_Description" xml:space="preserve">
     <value>Sets the Illusion Sorcerer Covenant (13,51) footprint to 2×2 when selected for a realm using the MuEx client catalog.</value>
   </data>
+  <data name="AddMuExAdditionalEquipment_Name" xml:space="preserve">
+    <value>Add MuEx additional equipment</value>
+  </data>
+  <data name="AddMuExAdditionalEquipment_Description" xml:space="preserve">
+    <value>Adds the 20406 mount, earring and flag definitions. Equipment level requirements, effects and distribution are configured separately.</value>
+  </data>
 </root>

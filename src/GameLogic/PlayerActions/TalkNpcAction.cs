@@ -51,6 +51,14 @@ public class TalkNpcAction
             return;
         }
 
+        if (player.PlayerState.CurrentState == PlayerState.EnteredWorld
+            && npcStats.NpcWindow == NpcWindow.VaultStorage
+            && player.Account?.Vault?.Items.Any(item => !player.CanRepresentItem(item)) is true)
+        {
+            await player.ShowLocalizedBlueMessageAsync("VaultRequiresExpandedItemClient").ConfigureAwait(false);
+            return;
+        }
+
         if (this.AdvancePlayerState(npc))
         {
             if (!await player.PlayerState.TryAdvanceToAsync(PlayerState.NpcDialogOpened).ConfigureAwait(false))

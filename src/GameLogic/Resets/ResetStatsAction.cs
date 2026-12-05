@@ -109,7 +109,7 @@ public class ResetStatsAction
         await new CloseNpcDialogAction().CloseNpcDialogAsync(this._player).ConfigureAwait(false);
 
         // The native client requires equipment to be removed. Check this on the server too.
-        if (this._player.Inventory?.Items.Any(item => item.ItemSlot <= InventoryConstants.LastEquippableItemSlotIndex) == true)
+        if (this._player.Inventory?.EquippedItems.Any() == true)
         {
             await this.ShowMessageAsync(nameof(PlayerMessage.RemoveEquipmentForStatReset)).ConfigureAwait(false);
             return;

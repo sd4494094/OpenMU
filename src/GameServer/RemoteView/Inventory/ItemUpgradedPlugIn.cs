@@ -43,7 +43,7 @@ public class ItemUpgradedPlugIn : IItemUpgradedPlugIn
             var span = connection.Output.GetSpan(size)[..size];
             var packet = new InventoryItemUpgradedRef(span)
             {
-                InventorySlot = item.ItemSlot,
+                InventorySlot = this._player.ToClientSlot(item.ItemSlot),
             };
             var itemSize = itemSerializer.SerializeItem(packet.ItemData, item);
             var actualSize = InventoryItemUpgradedRef.GetRequiredSize(itemSize);

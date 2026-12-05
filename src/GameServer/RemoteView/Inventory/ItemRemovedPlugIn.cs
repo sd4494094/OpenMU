@@ -28,6 +28,6 @@ public class ItemRemovedPlugIn : IItemRemovedPlugIn
     /// <inheritdoc/>
     public async ValueTask RemoveItemAsync(byte inventorySlot)
     {
-        await this._player.Connection.SendItemRemovedAsync(inventorySlot).ConfigureAwait(false);
+        await this._player.Connection.SendItemRemovedAsync(this._player.ToClientSlot(inventorySlot)).ConfigureAwait(false);
     }
 }

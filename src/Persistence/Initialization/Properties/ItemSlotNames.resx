@@ -48,4 +48,16 @@
   <data name="Wings" xml:space="preserve">
     <value>Wings</value>
   </data>
+  <data name="MuExMount" xml:space="preserve">
+    <value>Mount</value>
+  </data>
+  <data name="MuExFirstEarring" xml:space="preserve">
+    <value>Earring slot 1</value>
+  </data>
+  <data name="MuExSecondEarring" xml:space="preserve">
+    <value>Earring slot 2</value>
+  </data>
+  <data name="MuExFlag" xml:space="preserve">
+    <value>Flag</value>
+  </data>
 </root>

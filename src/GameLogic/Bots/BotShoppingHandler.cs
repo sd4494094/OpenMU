@@ -207,7 +207,7 @@ internal static class BotShoppingHandler
 
         foreach (var item in inventory.Items)
         {
-            if (item.ItemSlot < InventoryConstants.EquippableSlotsCount
+            if (InventoryConstants.IsEquippedSlot(item.ItemSlot)
                 || item.Definition is not { } definition
                 || definition.IsAmmunition)
             {
