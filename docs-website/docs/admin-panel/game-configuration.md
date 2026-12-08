@@ -76,8 +76,10 @@ place and informs both players that the party is full. The invitation can be
 sent again after a member leaves.
 
 Quest acceptance and completion report success after the server confirms saving
-the outcome, including the acceptance fee, consumed materials and rewards. If
-saving cannot be confirmed, the session disconnects; reconnect to read the saved
+the outcome, including the acceptance fee, consumed materials and rewards. When
+the full Zen reward would exceed the inventory money limit, the quest stays active
+with its materials intact. Make room for the reward to complete the quest. If
+saving cannot be confirmed, the session disconnects. Reconnect to read the saved
 quest state before trying again. A disconnect may still save the same outcome,
 so a missing success response does not by itself mean that the quest was undone.
 Item rewards which do not fit in the inventory appear on the ground after the

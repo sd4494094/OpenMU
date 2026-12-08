@@ -111,8 +111,7 @@ public class QuestCompletionAction
                 await player.AddExperienceAsync(reward.Value, null).ConfigureAwait(false);
                 break;
             case QuestRewardType.Money:
-                player.TryAddMoney(reward.Value);
-                publishRewards.Add(() => player.InvokeViewPlugInAsync<IUpdateMoneyPlugIn>(p => p.UpdateMoneyAsync()));
+                // Zen rewards are applied together before consuming quest materials.
                 break;
             case QuestRewardType.GensAttribution:
                 // not yet implemented.
@@ -202,6 +201,23 @@ public class QuestCompletionAction
             return;
         }
 
+        var zenReward = activeQuest.Rewards.Where(reward => reward.RewardType == QuestRewardType.Money).Sum(reward => (long)reward.Value);
+        var publishRewards = new List<Func<ValueTask>>();
+        if (zenReward != 0)
+        {
+            var inventory = player.Inventory;
+            var balance = player.Money + zenReward;
+            if (inventory is null || balance < 0 || balance > player.GameContext.Configuration.MaximumInventoryMoney)
+            {
+                await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.AwardMoneyFailByFullInventory)).ConfigureAwait(false);
+                return;
+            }
+
+            // Publish the balance only after the quest outcome has been saved.
+            inventory.ItemStorage.Money = (int)balance;
+            publishRewards.Add(() => player.InvokeViewPlugInAsync<IUpdateMoneyPlugIn>(p => p.UpdateMoneyAsync()));
+        }
+
         questState!.LastFinishedQuest = activeQuest;
         foreach (var requiredItem in activeQuest.RequiredItems)
         {
@@ -216,7 +232,6 @@ public class QuestCompletionAction
             }
         }
 
-        var publishRewards = new List<Func<ValueTask>>();
         foreach (var reward in activeQuest.Rewards)
         {
             await AddRewardAsync(player, reward, activeQuest, publishRewards).ConfigureAwait(false);

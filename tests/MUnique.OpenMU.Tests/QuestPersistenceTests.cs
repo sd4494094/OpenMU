@@ -133,6 +133,48 @@ public class QuestPersistenceTests
     }
 
     /// <summary>
+    /// A quest with multiple Zen rewards can be retried when the wallet has space for the full reward.
+    /// </summary>
+    /// <param name="maximumMoney">The wallet limit.</param>
+    /// <returns>The task.</returns>
+    [TestCase(1_015)]
+    [TestCase(int.MaxValue)]
+    public async Task CompletionKeepsMaterialsUntilAllZenFitsAsync(int maximumMoney)
+    {
+        var (player, context, quest, state, ingredient) = await CreateAsync(true, QuestRewardType.Money).ConfigureAwait(false);
+        await using var ownedPlayer = player;
+        player.GameContext.Configuration.MaximumInventoryMoney = maximumMoney;
+        player.Money = maximumMoney - 15;
+        quest.Rewards.Add(new B.QuestReward { RewardType = QuestRewardType.Money, Value = 10 });
+        quest.Rewards.Add(new B.QuestReward { RewardType = QuestRewardType.LevelUpPoints, Value = 5 });
+        context.Setup(c => c.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        var view = Mock.Get(player.ViewPlugIns.GetPlugIn<IQuestCompletionResponsePlugIn>()!);
+        var completion = new QuestCompletionAction();
+
+        await completion.CompleteQuestAsync(player, quest.Group, quest.Number).ConfigureAwait(false);
+
+        Assert.That(state.ActiveQuest, Is.SameAs(quest));
+        Assert.That(state.LastFinishedQuest, Is.Null);
+        Assert.That(player.Inventory!.Items, Does.Contain(ingredient));
+        Assert.That(player.Money, Is.EqualTo(maximumMoney - 15));
+        Assert.That(player.SelectedCharacter!.LevelUpPoints, Is.EqualTo(7));
+        context.Verify(c => c.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+        view.Verify(p => p.QuestCompletedAsync(quest), Times.Never);
+
+        player.Money -= 5;
+        await completion.CompleteQuestAsync(player, quest.Group, quest.Number).ConfigureAwait(false);
+        await completion.CompleteQuestAsync(player, quest.Group, quest.Number).ConfigureAwait(false);
+
+        Assert.That(state.ActiveQuest, Is.Null);
+        Assert.That(state.LastFinishedQuest, Is.SameAs(quest));
+        Assert.That(player.Inventory.Items, Does.Not.Contain(ingredient));
+        Assert.That(player.Money, Is.EqualTo(maximumMoney));
+        Assert.That(player.SelectedCharacter.LevelUpPoints, Is.EqualTo(12));
+        context.Verify(c => c.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+        view.Verify(p => p.QuestCompletedAsync(quest), Times.Once);
+    }
+
+    /// <summary>
     /// Completing a level-specific requirement keeps items at other levels in the inventory.
     /// </summary>
     /// <returns>The task.</returns>

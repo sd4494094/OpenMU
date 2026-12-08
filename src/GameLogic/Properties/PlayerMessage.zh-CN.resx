@@ -338,7 +338,7 @@
     <value>同名角色已存在。</value>
   </data>
   <data name="AwardMoneyFailByFullInventory" xml:space="preserve">
-    <value>背包已满，无法发放金币奖励。</value>
+    <value>所持金币已达上限，无法领取金币奖励。</value>
   </data>
   <data name="CantEnterEventWithItem" xml:space="preserve">
     <value>装备“{0}”时无法进入活动。</value>
