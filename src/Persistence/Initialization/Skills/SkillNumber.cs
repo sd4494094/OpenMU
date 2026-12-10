@@ -130,6 +130,7 @@ internal enum SkillNumber
     IncreaseBlock = 268,
     Charge = 269,
     PhoenixShot = 270,
+    SpaceFlash = 240,
     DurabilityReduction1 = 300,
     PvPDefenceRateInc = 301,
     MaximumSDincrease = 302,

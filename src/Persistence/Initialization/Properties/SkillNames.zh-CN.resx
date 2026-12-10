@@ -243,6 +243,9 @@
   <data name="SoulBarrier" xml:space="preserve">
     <value>守护之魂</value>
   </data>
+  <data name="TimeSpaceFlash" xml:space="preserve">
+    <value>时空闪现</value>
+  </data>
   <data name="TeleportAlly" xml:space="preserve">
     <value>小挪移</value>
   </data>

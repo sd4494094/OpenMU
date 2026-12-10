@@ -1,4 +1,4 @@
-﻿// <copyright file="WarpGateHandler075PlugIn.cs" company="MUnique">
+// <copyright file="WarpGateHandler075PlugIn.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -44,7 +44,7 @@ internal class WarpGateHandler075PlugIn : IPacketHandlerPlugIn
 
         if (gateNumber == 0)
         {
-            await this._teleportAction.TryTeleportWithSkillAsync(player, new Point(request.TeleportTargetX, request.TeleportTargetY)).ConfigureAwait(false);
+            await this._teleportAction.TryTeleportWithSkillAsync(player, new Point(request.TeleportTargetX, request.TeleportTargetY), 6).ConfigureAwait(false);
             return;
         }
 

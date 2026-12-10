@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
 	<!-- 
 		Microsoft ResX Schema
@@ -455,5 +455,11 @@
   </data>
   <data name="AddMartialEmperorEonNpc_Description" xml:space="preserve">
     <value>Adds Eon to Lorencia at (145,139).</value>
+  </data>
+  <data name="AddTimeSpaceFlashUpdate_Name" xml:space="preserve">
+    <value>Add Time-Space Flash</value>
+  </data>
+  <data name="AddTimeSpaceFlashUpdate_Description" xml:space="preserve">
+    <value>Add the Time-Space Flash skill and its scroll for Soul Masters and Grand Masters.</value>
   </data>
 </root>

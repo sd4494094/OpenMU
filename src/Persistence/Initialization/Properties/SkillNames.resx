@@ -243,6 +243,9 @@
   <data name="SoulBarrier" xml:space="preserve">
     <value>Soul Barrier</value>
   </data>
+  <data name="TimeSpaceFlash" xml:space="preserve">
+    <value>Time-Space Flash</value>
+  </data>
   <data name="TeleportAlly" xml:space="preserve">
     <value>Teleport Ally</value>
   </data>

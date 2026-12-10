@@ -16,6 +16,8 @@ public class WizardTeleportAction
 {
     private const ushort TeleportSkillId = 6;
     private const ushort TeleportTargetSkillId = 15;
+    public const ushort TimeSpaceFlashSkillId = 240;
+    public const ushort TimeSpaceFlashRequestMarker = ushort.MaxValue;
 
     private static readonly short[] PreventingMagicEffects =
     {
@@ -31,25 +33,25 @@ public class WizardTeleportAction
     /// </summary>
     /// <param name="player">The player.</param>
     /// <param name="target">The target.</param>
-    public async ValueTask TryTeleportWithSkillAsync(Player player, Point target)
+    public async ValueTask TryTeleportWithSkillAsync(Player player, Point target, ushort skillNumber)
     {
-        if (!player.IsAtSafezone()
-            && player.IsActive()
-            && player.SkillList?.GetSkill(TeleportSkillId) is { } skillEntry
-            && skillEntry.Skill is { } skill
-            && player.CurrentMap!.Terrain.WalkMap[target.X, target.Y]
-            && !player.CurrentMap.Terrain.SafezoneMap[target.X, target.Y]
-            && player.IsInRange(target, skill.Range)
-            && CanPlayerBeTeleported(player)
-            && !IsTeleportPreventedByPlugIns(player, target)
-            && await player.TryConsumeForSkillAsync(skillEntry).ConfigureAwait(false))
-        {
-            _ = Task.Run(() => player.TeleportAsync(target, skill));
-        }
-        else
+        if (skillNumber is not (TeleportSkillId or TimeSpaceFlashSkillId)
+            || player.IsAtSafezone()
+            || !player.IsActive()
+            || player.SkillList?.GetSkill(skillNumber) is not { Skill: { } skill } skillEntry
+            || !player.CurrentMap!.Terrain.WalkMap[target.X, target.Y]
+            || player.CurrentMap.Terrain.SafezoneMap[target.X, target.Y]
+            || !player.IsInRange(target, skill.Range)
+            || !CanPlayerBeTeleported(player)
+            || IsTeleportPreventedByPlugIns(player, target)
+            || !await player.TryConsumeForSkillAsync(skillEntry).ConfigureAwait(false))
         {
             await player.InvokeViewPlugInAsync<ITeleportPlugIn>(p => p.ShowTeleportedAsync()).ConfigureAwait(false);
+            return;
         }
+
+        // TeleportAsync sets IsTeleporting before reaching its first await, reserving the player for this request.
+        _ = player.TeleportAsync(target, skill);
     }
 
     /// <summary>

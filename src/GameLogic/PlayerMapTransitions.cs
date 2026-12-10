@@ -23,6 +23,10 @@ internal sealed class PlayerMapTransitions
 
     private readonly PlayerSummon _summon;
 
+    // Match MuMain's 450 ms local skill delay with a 100 ms cast and 300 ms arrival.
+    private static readonly TimeSpan TimeSpaceFlashCastDelay = TimeSpan.FromMilliseconds(100);
+    private static readonly TimeSpan TimeSpaceFlashArrivalDelay = TimeSpan.FromMilliseconds(300);
+
     /// <summary>
     /// Whether a <see cref="RecoverFromBlockedSpawnAsync"/> is currently in progress, so that a
     /// nested one does not warp again. See there for why that recursion is fatal.
@@ -68,11 +72,15 @@ internal sealed class PlayerMapTransitions
 
             await player.ForEachWorldObserverAsync<IShowSkillAnimationPlugIn>(p => p.ShowSkillAnimationAsync(player, player, teleportSkill, true), true).ConfigureAwait(false);
 
-            await Task.Delay(300).ConfigureAwait(false);
+            var isTimeSpaceFlash = teleportSkill.Number == WizardTeleportAction.TimeSpaceFlashSkillId;
+            var castDelay = isTimeSpaceFlash ? TimeSpaceFlashCastDelay : TimeSpan.FromMilliseconds(300);
+            var arrivalDelay = isTimeSpaceFlash ? TimeSpaceFlashArrivalDelay : TimeSpan.FromMilliseconds(1500);
+
+            await Task.Delay(castDelay).ConfigureAwait(false);
 
             await player.ForEachWorldObserverAsync<IObjectsOutOfScopePlugIn>(p => p.ObjectsOutOfScopeAsync(player.GetAsEnumerable()), false).ConfigureAwait(false);
 
-            await Task.Delay(1500).ConfigureAwait(false);
+            await Task.Delay(arrivalDelay).ConfigureAwait(false);
 
             if (player.IsAlive)
             {

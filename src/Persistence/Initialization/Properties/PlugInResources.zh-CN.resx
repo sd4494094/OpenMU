@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root xmlns:ns1="urn:schemas-microsoft-com:xml-msdata" xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:schema id="root">
     <xs:element name="root" ns1:IsDataSet="true">
@@ -472,5 +472,11 @@
   </data>
   <data name="AddMartialEmperorEonNpc_Description" xml:space="preserve">
     <value>在勇者大陆（145,139）放置斗帝·古元。</value>
+  </data>
+  <data name="AddTimeSpaceFlashUpdate_Name" xml:space="preserve">
+    <value>添加时空闪现技能</value>
+  </data>
+  <data name="AddTimeSpaceFlashUpdate_Description" xml:space="preserve">
+    <value>添加魔导师和神导师可学习的时空闪现技能与技能书。</value>
   </data>
 </root>

@@ -2016,6 +2016,9 @@
   <data name="ScrollOfInferno" xml:space="preserve">
     <value>毁灭烈焰术</value>
   </data>
+  <data name="TimeSpaceFlashScroll" xml:space="preserve">
+    <value>时空闪现术</value>
+  </data>
   <data name="ScrollOfTeleportAlly" xml:space="preserve">
     <value>小挪移术</value>
   </data>

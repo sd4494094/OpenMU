@@ -44,9 +44,13 @@ internal class WarpGateHandlerPlugIn : IPacketHandlerPlugIn
         EnterGateRequest request = packet;
         var gateNumber = request.GateNumber;
 
-        if (gateNumber == 0)
+        if (gateNumber is 0 or WizardTeleportAction.TimeSpaceFlashRequestMarker)
         {
-            await this._teleportAction.TryTeleportWithSkillAsync(player, new Point(request.TeleportTargetX, request.TeleportTargetY)).ConfigureAwait(false);
+            var skillNumber = gateNumber == WizardTeleportAction.TimeSpaceFlashRequestMarker
+                ? WizardTeleportAction.TimeSpaceFlashSkillId
+                : (ushort)6;
+            await this._teleportAction.TryTeleportWithSkillAsync(
+                player, new Point(request.TeleportTargetX, request.TeleportTargetY), skillNumber).ConfigureAwait(false);
             return;
         }
 

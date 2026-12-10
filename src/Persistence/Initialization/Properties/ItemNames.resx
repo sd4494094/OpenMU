@@ -1,4 +1,4 @@
-﻿<?xml version='1.0' encoding='utf-8'?>
+<?xml version='1.0' encoding='utf-8'?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -2015,6 +2015,9 @@
   </data>
   <data name="ScrollOfInferno" xml:space="preserve">
     <value>Scroll of Inferno</value>
+  </data>
+  <data name="TimeSpaceFlashScroll" xml:space="preserve">
+    <value>Scroll of Time-Space Flash</value>
   </data>
   <data name="ScrollOfTeleportAlly" xml:space="preserve">
     <value>Scroll of Teleport Ally</value>
