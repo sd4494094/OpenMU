@@ -457,9 +457,9 @@
     <value>Adds Eon to Lorencia at (145,139).</value>
   </data>
   <data name="AddTimeSpaceFlashUpdate_Name" xml:space="preserve">
-    <value>Add Time-Space Flash</value>
+    <value>Add Time-Space Flash Book</value>
   </data>
   <data name="AddTimeSpaceFlashUpdate_Description" xml:space="preserve">
-    <value>Add the Time-Space Flash skill and its scroll for Soul Masters and Grand Masters.</value>
+    <value>Adds the Time-Space Flash skill book for Soul Masters and Grand Masters.</value>
   </data>
 </root>

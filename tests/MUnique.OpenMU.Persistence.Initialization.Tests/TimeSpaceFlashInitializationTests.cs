@@ -12,13 +12,13 @@ using MUnique.OpenMU.Persistence.Initialization.Updates;
 using MUnique.OpenMU.Persistence.InMemory;
 
 /// <summary>
-/// Covers the fresh configuration and the repeatable repair of Time-Space Flash.
+/// Covers fresh initialization and the repeatable update of the Time-Space Flash book.
 /// </summary>
 [TestFixture]
 internal sealed class TimeSpaceFlashInitializationTests
 {
     [Test]
-    public async Task InitializerAndConfigurationUpdateKeepTheSkillAndScrollConsistentAsync()
+    public async Task InitializerAndConfigurationUpdateKeepTheSkillAndBookConsistentAsync()
     {
         var provider = new InMemoryPersistenceContextProvider();
         var initialization = new VersionSeasonSix.DataInitialization(provider, new NullLoggerFactory());
@@ -29,9 +29,9 @@ internal sealed class TimeSpaceFlashInitializationTests
         AssertConfiguration(configuration);
 
         var skill = configuration.Skills.Single(entry => entry.Number == (short)SkillNumber.SpaceFlash);
-        var scroll = configuration.Items.Single(item => item.Group == 15 && item.Number == 37);
+        var book = configuration.Items.Single(item => item.Group == 15 && item.Number == 37);
+        book.Name = new MUnique.OpenMU.Interfaces.LocalizedString("Scroll of Time-Space Flash");
         configuration.Skills.Remove(skill);
-        configuration.Items.Remove(scroll);
 
         var update = new AddTimeSpaceFlashUpdatePlugIn();
         await update.ApplyUpdateAsync(context, configuration).ConfigureAwait(false);
@@ -43,10 +43,10 @@ internal sealed class TimeSpaceFlashInitializationTests
     private static void AssertConfiguration(GameConfiguration configuration)
     {
         var skills = configuration.Skills.Where(skill => skill.Number == (short)SkillNumber.SpaceFlash).ToList();
-        var scrolls = configuration.Items.Where(item => item.Group == 15 && item.Number == 37).ToList();
+        var books = configuration.Items.Where(item => item.Group == 15 && item.Number == 37).ToList();
 
         Assert.That(skills, Has.Count.EqualTo(1));
-        Assert.That(scrolls, Has.Count.EqualTo(1));
+        Assert.That(books, Has.Count.EqualTo(1));
 
         var skill = skills[0];
         Assert.That(skill.Range, Is.EqualTo(9));
@@ -58,13 +58,14 @@ internal sealed class TimeSpaceFlashInitializationTests
         Assert.That(skill.Requirements.Any(requirement =>
             requirement.Attribute?.Id == Stats.TotalEnergy.Id && requirement.MinimumValue == 1200), Is.True);
 
-        var scroll = scrolls[0];
-        Assert.That(scroll.Skill, Is.SameAs(skill));
-        Assert.That(scroll.QualifiedCharacters.Select(characterClass => characterClass.Number),
+        var book = books[0];
+        Assert.That(book.Name.ValueInNeutralLanguage, Is.EqualTo("Book of Time-Space Flash"));
+        Assert.That(book.Skill, Is.SameAs(skill));
+        Assert.That(book.QualifiedCharacters.Select(characterClass => characterClass.Number),
             Is.EquivalentTo(new byte[] { 2, 3 }));
-        Assert.That(scroll.Requirements.Any(requirement =>
+        Assert.That(book.Requirements.Any(requirement =>
             requirement.Attribute?.Id == Stats.Level.Id && requirement.MinimumValue == 280), Is.True);
-        Assert.That(scroll.Requirements.Any(requirement =>
+        Assert.That(book.Requirements.Any(requirement =>
             requirement.Attribute?.Id == Stats.TotalEnergyRequirementValue.Id && requirement.MinimumValue == 1207), Is.True);
     }
 }

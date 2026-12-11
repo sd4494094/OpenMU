@@ -1,4 +1,4 @@
-﻿﻿// <copyright file="AddTimeSpaceFlashUpdatePlugIn.cs" company="MUnique">
+﻿// <copyright file="AddTimeSpaceFlashUpdatePlugIn.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -13,15 +13,15 @@ using MUnique.OpenMU.Persistence.Initialization.VersionSeasonSix;
 using MUnique.OpenMU.PlugIns;
 
 /// <summary>
-/// Adds the Time-Space Flash skill and scroll to existing Season 6 configurations.
+/// Adds the Time-Space Flash skill and book to existing Season 6 configurations.
 /// </summary>
 [PlugIn]
 [Display(Name = UpdateName, Description = UpdateDescription)]
 [Guid("5BF723A9-925B-46A9-9B26-B69EE9C51D40")]
 public sealed class AddTimeSpaceFlashUpdatePlugIn : UpdatePlugInBase
 {
-    private const string UpdateName = "Add Time-Space Flash";
-    private const string UpdateDescription = "Adds the Time-Space Flash skill and scroll for Soul Masters and Grand Masters.";
+    private const string UpdateName = "Add Time-Space Flash Book";
+    private const string UpdateDescription = "Adds the Time-Space Flash skill book for Soul Masters and Grand Masters.";
 
     /// <inheritdoc />
     public override string DataInitializationKey => VersionSeasonSix.DataInitialization.Id;
@@ -33,6 +33,9 @@ public sealed class AddTimeSpaceFlashUpdatePlugIn : UpdatePlugInBase
     /// <inheritdoc />
     public override string Description => PlugInResources.ResourceManager.GetString("AddTimeSpaceFlashUpdate_Description", CultureInfo.CurrentUICulture)
         ?? UpdateDescription;
+
+    /// <inheritdoc />
+    public override int Version => 2;
 
     /// <inheritdoc />
     public override bool IsMandatory => true;

@@ -1,4 +1,4 @@
-﻿// <copyright file="TimeSpaceFlashInitializer.cs" company="MUnique">
+// <copyright file="TimeSpaceFlashInitializer.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -14,15 +14,15 @@ using MUnique.OpenMU.Persistence.Initialization.Properties;
 using MUnique.OpenMU.Persistence.Initialization.Skills;
 
 /// <summary>
-/// Initializes the Time-Space Flash skill and its learning scroll.
+/// Initializes the Time-Space Flash skill and its learning book.
 /// </summary>
 internal sealed class TimeSpaceFlashInitializer : SkillsInitializerBase
 {
     private const short SkillId = (short)SkillNumber.SpaceFlash;
-    private const byte ScrollGroup = 15;
-    private const short ScrollNumber = 37;
-    private const byte ScrollDropLevel = 100;
-    private const int ScrollEnergyFactor = 106;
+    private const byte BookGroup = 15;
+    private const short BookNumber = 37;
+    private const byte BookDropLevel = 100;
+    private const int BookEnergyFactor = 106;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="TimeSpaceFlashInitializer"/> class.
@@ -35,7 +35,7 @@ internal sealed class TimeSpaceFlashInitializer : SkillsInitializerBase
     }
 
     /// <summary>
-    /// Creates the skill and learning scroll if needed.
+    /// Creates the skill and learning book if needed.
     /// </summary>
     public override void Initialize()
     {
@@ -54,41 +54,42 @@ internal sealed class TimeSpaceFlashInitializer : SkillsInitializerBase
         }
 
         var skill = this.GameConfiguration.Skills.First(entry => entry.Number == SkillId);
-        var scroll = this.GameConfiguration.Items.FirstOrDefault(item => item.Group == ScrollGroup && item.Number == ScrollNumber);
-        if (scroll is null)
+        var book = this.GameConfiguration.Items.FirstOrDefault(item => item.Group == BookGroup && item.Number == BookNumber);
+        if (book is null)
         {
-            this.CreateScroll(skill);
+            this.CreateBook(skill);
         }
         else
         {
-            scroll.Skill = skill;
+            book.Skill = skill;
+            book.Name = ItemNames.ResourceManager.GetLocalizedString("TimeSpaceFlashBook");
         }
     }
 
-    private void CreateScroll(Skill skill)
+    private void CreateBook(Skill skill)
     {
-        var scroll = this.Context.CreateNew<ItemDefinition>();
-        this.GameConfiguration.Items.Add(scroll);
-        scroll.Group = ScrollGroup;
-        scroll.Number = ScrollNumber;
-        scroll.Skill = skill;
-        scroll.Width = 1;
-        scroll.Height = 2;
-        scroll.Name = ItemNames.ResourceManager.GetLocalizedString("TimeSpaceFlashScroll");
-        scroll.DropLevel = ScrollDropLevel;
-        scroll.DropsFromMonsters = true;
-        scroll.Durability = 1;
-        scroll.Value = 1_200_000;
-        scroll.IsRepairable = false;
-        scroll.SetGuid(scroll.Group, scroll.Number);
+        var book = this.Context.CreateNew<ItemDefinition>();
+        this.GameConfiguration.Items.Add(book);
+        book.Group = BookGroup;
+        book.Number = BookNumber;
+        book.Skill = skill;
+        book.Width = 1;
+        book.Height = 2;
+        book.Name = ItemNames.ResourceManager.GetLocalizedString("TimeSpaceFlashBook");
+        book.DropLevel = BookDropLevel;
+        book.DropsFromMonsters = true;
+        book.Durability = 1;
+        book.Value = 1_200_000;
+        book.IsRepairable = false;
+        book.SetGuid(book.Group, book.Number);
 
-        this.CreateItemRequirementIfNeeded(scroll, Stats.Level, 280);
-        var requiredEnergy = OrbRequirements.CalculateScrollEnergy(ScrollEnergyFactor, ScrollDropLevel, 280);
-        this.CreateItemRequirementIfNeeded(scroll, Stats.TotalEnergyRequirementValue, requiredEnergy);
+        this.CreateItemRequirementIfNeeded(book, Stats.Level, 280);
+        var requiredEnergy = OrbRequirements.CalculateScrollEnergy(BookEnergyFactor, BookDropLevel, 280);
+        this.CreateItemRequirementIfNeeded(book, Stats.TotalEnergyRequirementValue, requiredEnergy);
 
         foreach (var characterClass in this.GameConfiguration.DetermineCharacterClasses(CharacterClasses.SoulMasterAndGrandMaster))
         {
-            scroll.QualifiedCharacters.Add(characterClass);
+            book.QualifiedCharacters.Add(characterClass);
         }
     }
 }

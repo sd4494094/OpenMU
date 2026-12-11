@@ -474,7 +474,7 @@
     <value>在勇者大陆（145,139）放置斗帝·古元。</value>
   </data>
   <data name="AddTimeSpaceFlashUpdate_Name" xml:space="preserve">
-    <value>添加时空闪现技能</value>
+    <value>添加时空闪现技能书</value>
   </data>
   <data name="AddTimeSpaceFlashUpdate_Description" xml:space="preserve">
     <value>添加魔导师和神导师可学习的时空闪现技能与技能书。</value>
