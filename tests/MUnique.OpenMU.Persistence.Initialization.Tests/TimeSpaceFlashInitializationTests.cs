@@ -30,10 +30,14 @@ internal sealed class TimeSpaceFlashInitializationTests
 
         var skill = configuration.Skills.Single(entry => entry.Number == (short)SkillNumber.SpaceFlash);
         var book = configuration.Items.Single(item => item.Group == 15 && item.Number == 37);
+        skill.Range = 9;
         book.Name = new MUnique.OpenMU.Interfaces.LocalizedString("Scroll of Time-Space Flash");
-        configuration.Skills.Remove(skill);
 
         var update = new AddTimeSpaceFlashUpdatePlugIn();
+        await update.ApplyUpdateAsync(context, configuration).ConfigureAwait(false);
+        Assert.That(skill.Range, Is.EqualTo(10));
+
+        configuration.Skills.Remove(skill);
         await update.ApplyUpdateAsync(context, configuration).ConfigureAwait(false);
         await update.ApplyUpdateAsync(context, configuration).ConfigureAwait(false);
 
@@ -49,7 +53,7 @@ internal sealed class TimeSpaceFlashInitializationTests
         Assert.That(books, Has.Count.EqualTo(1));
 
         var skill = skills[0];
-        Assert.That(skill.Range, Is.EqualTo(9));
+        Assert.That(skill.Range, Is.EqualTo(10));
         Assert.That(skill.SkillType, Is.EqualTo(SkillType.Other));
         Assert.That(skill.QualifiedCharacters.Select(characterClass => characterClass.Number),
             Is.EquivalentTo(new byte[] { 2, 3 }));

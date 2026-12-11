@@ -4,6 +4,8 @@
 
 namespace MUnique.OpenMU.GameLogic;
 
+using System.Diagnostics;
+using System.Threading;
 using MUnique.OpenMU.GameLogic.PlayerActions;
 using MUnique.OpenMU.GameLogic.PlugIns;
 using MUnique.OpenMU.GameLogic.Views;
@@ -17,15 +19,20 @@ using MUnique.OpenMU.Pathfinding;
 /// </summary>
 internal sealed class PlayerMapTransitions
 {
+    // Match MuMain's local skill delay with a 100 ms cast and a 300 ms arrival.
+    private static readonly TimeSpan TimeSpaceFlashMinimumInterval = TimeSpan.FromMilliseconds(450);
+    private static readonly TimeSpan TimeSpaceFlashCastDelay = TimeSpan.FromMilliseconds(100);
+    private static readonly TimeSpan TimeSpaceFlashArrivalDelay = TimeSpan.FromMilliseconds(300);
+
     private readonly Player _player;
 
     private readonly PlayerMovement _movement;
 
     private readonly PlayerSummon _summon;
 
-    // Match MuMain's 450 ms local skill delay with a 100 ms cast and 300 ms arrival.
-    private static readonly TimeSpan TimeSpaceFlashCastDelay = TimeSpan.FromMilliseconds(100);
-    private static readonly TimeSpan TimeSpaceFlashArrivalDelay = TimeSpan.FromMilliseconds(300);
+    private long _lastTimeSpaceFlashTeleportTimestamp;
+
+    private int _timeSpaceFlashTeleportReserved;
 
     /// <summary>
     /// Whether a <see cref="RecoverFromBlockedSpawnAsync"/> is currently in progress, so that a
@@ -45,6 +52,39 @@ internal sealed class PlayerMapTransitions
         this._movement = movement;
         this._summon = summon;
     }
+
+    /// <summary>
+    /// Reserves a Time-Space Flash teleport if no other request is active and the server-side
+    /// recast interval has elapsed.
+    /// </summary>
+    public bool TryReserveTimeSpaceFlashTeleport()
+    {
+        if (Interlocked.CompareExchange(ref this._timeSpaceFlashTeleportReserved, 1, 0) != 0)
+        {
+            return false;
+        }
+
+        var lastTeleport = Interlocked.Read(ref this._lastTimeSpaceFlashTeleportTimestamp);
+        if (lastTeleport != 0 && Stopwatch.GetElapsedTime(lastTeleport) < TimeSpaceFlashMinimumInterval)
+        {
+            Volatile.Write(ref this._timeSpaceFlashTeleportReserved, 0);
+            return false;
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Commits the recast time after the skill cost was consumed.
+    /// </summary>
+    public void CommitTimeSpaceFlashTeleport() =>
+        Interlocked.Exchange(ref this._lastTimeSpaceFlashTeleportTimestamp, Stopwatch.GetTimestamp());
+
+    /// <summary>
+    /// Releases a previously reserved Time-Space Flash request.
+    /// </summary>
+    public void ReleaseTimeSpaceFlashTeleport() =>
+        Volatile.Write(ref this._timeSpaceFlashTeleportReserved, 0);
 
     /// <summary>
     /// Teleports the player to the specified target with the specified skill animation.

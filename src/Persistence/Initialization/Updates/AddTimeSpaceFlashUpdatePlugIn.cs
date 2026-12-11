@@ -35,7 +35,7 @@ public sealed class AddTimeSpaceFlashUpdatePlugIn : UpdatePlugInBase
         ?? UpdateDescription;
 
     /// <inheritdoc />
-    public override int Version => 2;
+    public override int Version => 3;
 
     /// <inheritdoc />
     public override bool IsMandatory => true;
@@ -45,6 +45,9 @@ public sealed class AddTimeSpaceFlashUpdatePlugIn : UpdatePlugInBase
 
     /// <inheritdoc />
     public override DateTime CreatedAt => new(2026, 12, 11, 0, 0, 0, DateTimeKind.Utc);
+
+    /// <inheritdoc />
+    public override DateTime UpdatedAt => new(2026, 12, 12, 0, 0, 0, DateTimeKind.Utc);
 
     /// <inheritdoc />
     protected override ValueTask ApplyAsync(IContext context, GameConfiguration gameConfiguration)

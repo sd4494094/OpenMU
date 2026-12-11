@@ -132,7 +132,7 @@ public class CastleSiegeTeleportTests
         await AddTeleportSkillAsync(player, TeleportSkillId).ConfigureAwait(false);
         var manaBefore = player.Attributes![Stats.CurrentMana];
 
-        await new WizardTeleportAction().TryTeleportWithSkillAsync(player, new Point(92, (byte)targetY)).ConfigureAwait(false);
+        await new WizardTeleportAction().TryTeleportWithSkillAsync(player, new Point(92, (byte)targetY), (ushort)TeleportSkillId).ConfigureAwait(false);
 
         Assert.Multiple(() =>
         {

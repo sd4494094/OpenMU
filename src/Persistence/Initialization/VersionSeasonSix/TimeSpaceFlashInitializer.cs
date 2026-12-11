@@ -46,7 +46,7 @@ internal sealed class TimeSpaceFlashInitializer : SkillsInitializerBase
                 SkillNames.ResourceManager.GetLocalizedString("TimeSpaceFlash"),
                 CharacterClasses.SoulMasterAndGrandMaster,
                 DamageType.Wizardry,
-                distance: 9,
+                distance: 10,
                 manaConsumption: 60,
                 levelRequirement: 280,
                 energyRequirement: 1200,
@@ -54,6 +54,7 @@ internal sealed class TimeSpaceFlashInitializer : SkillsInitializerBase
         }
 
         var skill = this.GameConfiguration.Skills.First(entry => entry.Number == SkillId);
+        skill.Range = 10;
         var book = this.GameConfiguration.Items.FirstOrDefault(item => item.Group == BookGroup && item.Number == BookNumber);
         if (book is null)
         {

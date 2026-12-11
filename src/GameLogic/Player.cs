@@ -1420,6 +1420,21 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     /// Increment PK Level.
     /// </summary>
     /// <param name="killedPlayer">The player killed.</param>
+    /// <summary>
+    /// Reserves a Time-Space Flash request while its cost and teleport are processed.
+    /// </summary>
+    internal bool TryReserveTimeSpaceFlashTeleport() => this._mapTransitions.TryReserveTimeSpaceFlashTeleport();
+
+    /// <summary>
+    /// Starts the server-side recast interval after the skill cost has been consumed.
+    /// </summary>
+    internal void CommitTimeSpaceFlashTeleport() => this._mapTransitions.CommitTimeSpaceFlashTeleport();
+
+    /// <summary>
+    /// Releases a reserved Time-Space Flash request.
+    /// </summary>
+    internal void ReleaseTimeSpaceFlashTeleport() => this._mapTransitions.ReleaseTimeSpaceFlashTeleport();
+
     internal async ValueTask AfterKilledPlayerAsync(Player killedPlayer)
     {
         if (this.DuelRoom?.State == DuelState.DuelStarted)
